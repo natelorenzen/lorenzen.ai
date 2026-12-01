@@ -1,0 +1,12 @@
+# K4 Negatives API for /tools/k4-negatives. See src/index.js.
+# Deploy: npx wrangler deploy
+# Secrets (not in this file): npx wrangler secret put IP_SALT ; npx wrangler secret put ADMIN_TOKEN
+name = "k4-negatives-api"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "k4-negatives"
+# Created with: npx wrangler d1 create k4-negatives
+database_id = "f58c1b34-fbbf-431c-a20c-03d6a5933ffc"
