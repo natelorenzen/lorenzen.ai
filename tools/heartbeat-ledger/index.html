@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-38KZ2T0RQ5"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  // Report the page without its query string so shared inputs never reach analytics.
+  gtag('config', 'G-38KZ2T0RQ5', { page_location: location.origin + location.pathname });
+</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Heartbeat Ledger — How many heartbeats have you saved?</title>
+<meta name="description" content="Enter your average heart rate and see how many heartbeats you've saved (or spent) compared with a typical adult heart. Make a shareable chart." />
+<link rel="canonical" href="https://lorenzen.ai/tools/heartbeat-ledger/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Heartbeat Ledger — How many heartbeats have you saved?" />
+<meta property="og:description" content="Compare your average heart rate with a typical adult heart and see the running total. Make a shareable chart." />
+<meta property="og:url" content="https://lorenzen.ai/tools/heartbeat-ledger/" />
+<meta property="og:site_name" content="Lorenzen Tools" />
+<meta property="og:image" content="https://lorenzen.ai/images/previews/heartbeat-ledger-preview.png" />
+<meta property="og:image:secure_url" content="https://lorenzen.ai/images/previews/heartbeat-ledger-preview.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Heartbeat Ledger: a rising green line of heartbeats saved compared with a typical 75 bpm adult heart, and the headline How many heartbeats have you saved?" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Heartbeat Ledger — How many heartbeats have you saved?" />
+<meta name="twitter:description" content="Compare your average heart rate with a typical adult heart and see the running total. Make a shareable chart." />
+<meta name="twitter:image" content="https://lorenzen.ai/images/previews/heartbeat-ledger-preview.png" />
+<meta name="twitter:image:alt" content="Heartbeat Ledger: a rising green line of heartbeats saved compared with a typical 75 bpm adult heart, and the headline How many heartbeats have you saved?" />
+<meta name="theme-color" content="#f5f8f5" />
+<style>
+:root{
+  --bg:#f5f8f5; --card:#ffffff; --ink:#121513; --muted:#5f6862; --line:#dde5df; --soft:#eef4f0;
+  --green:#0f9f52; --green-d:#0b7a3f; --red:#d0473c;
+  --shadow:0 18px 50px rgba(15,40,25,.07); --radius:22px;
+  --font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--font);line-height:1.45;
+  background:radial-gradient(circle at 85% -10%,rgba(15,159,82,.12),transparent 32rem),var(--bg)}
+.wrap{width:min(1180px,calc(100% - 32px));margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:26px 0}
+.brand{font-weight:850;font-size:22px;letter-spacing:-.035em}
+.brand span{color:var(--green)}
+.header-links{display:flex;align-items:center;gap:18px}
+header a{font-size:14px;color:var(--muted);text-decoration:none}
+.all-tools{display:inline-flex;align-items:center;white-space:nowrap;color:var(--green-d);background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-weight:800}
+.all-tools:hover{border-color:var(--green)}
+.intro{padding:22px 0 30px;max-width:760px}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:800;color:var(--green);margin-bottom:12px}
+h1{font-size:clamp(40px,6vw,68px);line-height:.98;letter-spacing:-.045em;margin:0 0 16px;font-weight:850}
+.lede{font-size:18px;color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:start;padding-bottom:40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.controls{position:sticky;top:16px}
+h2{font-size:19px;letter-spacing:-.02em;margin:0 0 4px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 20px}
+.field{margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:750;margin-bottom:6px}
+.shell{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.shell:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,159,82,.1)}
+.shell input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:12px 0}
+.unit{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.help{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.check{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;cursor:pointer;margin:4px 0 12px}
+.check input{width:17px;height:17px;accent-color:var(--green);margin:0}
+#years{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+#years .shell{padding:0 10px}
+#years .yr{font-size:12px;font-weight:800;color:var(--muted);min-width:34px}
+#years input{font-size:15px;padding:9px 0}
+.hidden{display:none !important}
+.where{background:var(--soft);border-radius:12px;padding:10px 12px;margin:4px 0 16px;font-size:12.5px;color:var(--muted)}
+.where summary{cursor:pointer;font-weight:800;color:var(--green-d);font-size:13px}
+.where-lead{margin:10px 0 8px !important}
+.where dl{margin:0 0 10px}
+.where dt{font-weight:800;color:var(--ink);margin-top:9px}
+.where dd{margin:2px 0 0}
+.where p{margin:0 0 8px}
+.where strong,.where em{color:var(--ink)}
+.preview-wrap{display:flex;flex-direction:column;gap:18px}
+.card-frame{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-frame svg{display:block;width:100%;height:auto}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:12px;font:inherit;font-weight:800;font-size:15px;padding:13px 18px;cursor:pointer}
+.primary{background:var(--green);color:#fff}
+.primary:hover{background:var(--green-d)}
+.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.secondary:hover{border-color:var(--green)}
+#status{font-size:13px;color:var(--green-d);align-self:center;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+.stat-value{font-size:26px;font-weight:850;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat-sub{font-size:12px;color:var(--muted)}
+.disclaimer{font-size:12.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:12px;padding:12px 14px;margin:0}
+.disclaimer strong{color:var(--ink)}
+.method{padding:10px 0 70px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.method h2{margin-bottom:10px}
+.method p{font-size:14.5px;color:var(--muted);margin:0 0 12px}
+.method code{background:var(--soft);padding:2px 6px;border-radius:6px;font-size:13px;color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .controls{position:static}
+  .stats{grid-template-columns:1fr 1fr}
+  .method{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">Heartbeat <span>Ledger</span></div>
+  <nav class="header-links" aria-label="Page navigation">
+    <a href="#method">How it works</a>
+    <a class="all-tools" href="/tools/">← All tools</a>
+  </nav>
+</header>
+
+<section class="intro">
+  <div class="eyebrow">Heart rate × time</div>
+  <h1>How many heartbeats have you saved?</h1>
+  <p class="lede">Enter your average heart rate and see how many beats you've saved, or spent, compared with a typical adult heart since you started tracking. Then download the chart and share it.</p>
+</section>
+
+<section class="layout">
+  <form class="panel controls" id="form" autocomplete="off" onsubmit="return false">
+    <h2>Your numbers</h2>
+    <p class="sub">Nothing you enter leaves your browser.</p>
+
+    <div class="field">
+      <label for="name">Name on the card</label>
+      <div class="shell"><input id="name" maxlength="24" placeholder="Optional, e.g. Nate" /></div>
+    </div>
+
+    <div class="field" id="bpmField">
+      <label for="bpm">Your 24/7 average heart rate</label>
+      <div class="shell"><input id="bpm" type="number" inputmode="decimal" min="30" max="150" step="0.1" value="64" /><span class="unit">bpm</span></div>
+      <p class="help">Your all-day average, including sleep and activity. Don't use resting heart rate: it's the lowest point of your day and would overstate your savings.</p>
+    </div>
+
+    <div class="field">
+      <label for="start">Tracking since</label>
+      <div class="shell"><input id="start" type="date" min="2000-01-01" value="2021-01-01" /></div>
+      <p class="help">When you got your first wearable, or any date you want to count from.</p>
+    </div>
+
+    <label class="check"><input type="checkbox" id="byYear" /> Different average each year</label>
+    <div id="years" class="hidden" aria-label="Average heart rate by year"></div>
+
+    <details class="where">
+      <summary>Where to find your average</summary>
+      <p class="where-lead">You want an all-day average heart rate, not resting heart rate. Some apps show it directly. Others don't, and you'll need a workaround.</p>
+      <dl>
+        <dt>Oura</dt>
+        <dd>On the Today screen, tap the <em>Heart rate</em> card. Use the average (the white line on the graph, or <em>Avg HR</em>), not <em>Resting HR</em>. For per-year numbers, ask Oura's Advisor: "What was my average daily heart rate, including sleep, for each year?" Needs a Gen3 or Ring 4 with a membership.</dd>
+        <dt>Whoop</dt>
+        <dd>Open the Strain, Sleep or Recovery section and scroll down to trends. Look for <em>daily average heart rate</em>, not resting heart rate. Longer trend views give a steadier number.</dd>
+        <dt>Apple Watch / Apple Health</dt>
+        <dd>In the Health app, go to Browse → Heart → <em>Heart Rate</em>. Skip <em>Resting Heart Rate</em> and <em>Walking Heart Rate Average</em>. Health shows ranges more than one long-run average, so you may need to eyeball the middle of the range or use a third-party app that reads Health data and averages it.</dd>
+        <dt>Garmin</dt>
+        <dd>Garmin Connect shows resting and high heart rate, but not an all-day average. Use the estimate below, or export a day's heart rate data and average it in a spreadsheet.</dd>
+        <dt>Fitbit / Google</dt>
+        <dd>The heart rate tile shows a daily graph and range, but generally no all-day average. Average heart rate is shown per workout, which runs high. Use the estimate below.</dd>
+      </dl>
+      <p><strong>No average available?</strong> As a rough estimate, add 10–20 bpm to your resting heart rate. A resting rate of 53 might mean an all-day average around 65–73. That's a guess, so treat the result as one too.</p>
+      <p><strong>Check that sleep is included.</strong> If your app's average covers daytime only, your true 24/7 average is a little lower.</p>
+    </details>
+
+    <div class="field">
+      <label for="base">Typical adult heart</label>
+      <div class="shell"><input id="base" type="number" inputmode="decimal" min="40" max="120" step="0.1" value="75" /><span class="unit">bpm</span></div>
+      <p class="help">The comparison point. 75 bpm is a common round figure for an average adult.</p>
+    </div>
+  </form>
+
+  <div class="preview-wrap">
+    <div class="card-frame" id="card" role="img" aria-label="Heartbeat Ledger chart"></div>
+    <div class="actions">
+      <button class="primary" id="download" type="button">Download image</button>
+      <button class="secondary" id="copy" type="button">Copy image</button>
+      <button class="secondary" id="link" type="button">Copy link</button>
+      <span id="status" aria-live="polite"></span>
+    </div>
+    <div class="stats" id="stats"></div>
+    <p class="disclaimer"><strong>For fun, not medical advice.</strong> This is a rough calculation, not a health measure or diagnosis. Wearable readings can be inaccurate, and a healthy heart rate depends on age, fitness, medication and health conditions. If you're worried about your heart rate, talk to a doctor.</p>
+  </div>
+</section>
+
+<section class="method" id="method">
+  <div>
+    <h2>How it works</h2>
+    <p>Each day you save <code>(typical bpm − your bpm) × 1,440</code> beats, since there are 1,440 minutes in a day. The ledger adds that up for every day from your start date to today.</p>
+    <p>With one average, the line is straight. Turn on <strong>Different average each year</strong> to enter a figure for each year. The line then bends where your heart rate changed, and the bars show what you saved per day in each year.</p>
+    <p>If your average is above the comparison point, the ledger runs the other way and shows heartbeat debt.</p>
+  </div>
+  <div>
+    <h2>Read this with a grain of salt</h2>
+    <p>The idea that a heart has a fixed lifetime supply of beats is a popular notion, not established science. A lower average heart rate often goes along with fitness, but it isn't a health score. This is a fun ledger, not medical advice.</p>
+    <p>A good 24/7 average needs continuous tracking. Wearables record more often during workouts than at night, so averages from different devices may not match.</p>
+    <p>Your numbers come from consumer wearables and your own estimates, and the 75 bpm comparison is a round figure, not a medical standard. A heart rate that is unusually low or high, or a sudden change, is something to raise with a doctor, not something to optimize with this page.</p>
+    <p>Inspired by a "heartbeats saved" chart Bryan Johnson posted. Not affiliated with or endorsed by him, Oura, Whoop, Apple, Garmin or Google. Product names belong to their owners, and app menus may change.</p>
+  </div>
+</section>
+
+<footer>A Lorenzen Tools experiment for entertainment. Not medical advice, not a diagnostic tool, and not affiliated with any wearable maker. Nothing you enter is stored or sent anywhere.</footer>
+</div>
+
+<script>
+(() => {
+const MIN_PER_DAY = 1440;
+const DAY = 86400000;
+const $ = id => document.getElementById(id);
+const els = { name:$('name'), bpm:$('bpm'), start:$('start'), base:$('base'), byYear:$('byYear'), years:$('years') };
+const yearly = {}; // year -> bpm (only used when byYear is on)
+
+const today = new Date(); today.setHours(0,0,0,0);
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+els.start.max = isoDay(today);
+
+const parseDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; };
+const num = (v, lo, hi) => { const n = parseFloat(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtInt = n => Math.round(n).toLocaleString('en-US');
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function bigNumber(n){
+  n = Math.abs(n);
+  if (n >= 1e9) return (n/1e9).toFixed(1) + ' billion';
+  if (n >= 1e6) return (n/1e6).toFixed(1) + ' million';
+  if (n >= 1e4) return Math.round(n/1e3) + ' thousand';
+  return fmtInt(n);
+}
+function short(n){
+  const a = Math.abs(n), s = n < 0 ? '−' : '';
+  if (a >= 1e9) return s + (a/1e9).toFixed(1).replace(/\.0$/,'') + 'B';
+  if (a >= 1e6) return s + (a/1e6).toFixed(1).replace(/\.0$/,'') + 'M';
+  if (a >= 1e3) return s + (a/1e3).toFixed(1).replace(/\.0$/,'') + 'k';
+  return s + Math.round(a);
+}
+function niceStep(range, target){
+  const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1,2,2.5,5,10]) if (m*p >= raw) return m*p;
+  return 10*p;
+}
+
+/* ---------- inputs ---------- */
+function syncYearRows(){
+  const start = parseDate(els.start.value);
+  if (!start || start > today) return;
+  const main = num(els.bpm.value, 30, 150) ?? 64;
+  const want = [];
+  for (let y = start.getFullYear(); y <= today.getFullYear(); y++) want.push(y);
+  const have = [...els.years.querySelectorAll('input')].map(i => +i.dataset.year);
+  if (want.join() === have.join()) return;
+  els.years.innerHTML = want.map(y => {
+    if (yearly[y] == null) yearly[y] = main;
+    return `<div class="shell"><span class="yr">${y}</span><input type="number" inputmode="decimal" min="30" max="150" step="0.1" data-year="${y}" value="${yearly[y]}" aria-label="${y} average bpm"><span class="unit">bpm</span></div>`;
+  }).join('');
+}
+els.years.addEventListener('input', e => {
+  const y = e.target.dataset.year; if (!y) return;
+  const v = num(e.target.value, 30, 150); if (v != null) { yearly[y] = v; render(); }
+});
+
+function readModel(){
+  const start = parseDate(els.start.value);
+  const base = num(els.base.value, 40, 120);
+  const main = num(els.bpm.value, 30, 150);
+  if (!start || start > today || start < new Date(2000,0,1) || base == null || main == null) return null;
+  const byYear = els.byYear.checked;
+  const years = [];
+  let cum = 0, days = 0, beatsSum = 0;
+  const points = [{ t: start.getTime(), v: 0 }];
+  for (let y = start.getFullYear(); y <= today.getFullYear(); y++){
+    const a = new Date(Math.max(start, new Date(y,0,1)));
+    const b = new Date(Math.min(today, new Date(y+1,0,1)));
+    const d = Math.round((b - a) / DAY);
+    const bpm = byYear ? (yearly[y] ?? main) : main;
+    const perDay = (base - bpm) * MIN_PER_DAY;
+    cum += perDay * d; days += d; beatsSum += bpm * d;
+    years.push({ year:y, from:a.getTime(), to:b.getTime(), days:d, bpm, perDay });
+    points.push({ t: b.getTime(), v: cum });
+  }
+  const last = years[years.length-1];
+  return {
+    name: els.name.value.trim(), start, base, byYear, years, points, total: cum, days,
+    avgBpm: days ? beatsSum / days : main,
+    perDayNow: last.perDay, perYearNow: last.perDay * 365,
+  };
+}
+
+/* ---------- card (one SVG, used for preview and export) ---------- */
+const W = 1080, H = 1350;
+const FONT = `Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif`;
+const C = { green:'#0f9f52', red:'#d0473c', ink:'#111412', muted:'#5f6862', grid:'#e6ebe7', dash:'#6c736e' };
+
+function cardSVG(m){
+  const debt = m.total < 0 || (m.total === 0 && m.perDayNow < 0);
+  const col = debt ? C.red : C.green;
+  const who = m.name ? `${m.name}'s` : 'My';
+  const eyebrow = `${who} heartbeat ledger`.toUpperCase();
+  const lead = bigNumber(m.total);
+  const tail = debt ? 'extra heartbeats' : 'heartbeats saved';
+  const diff = Math.abs(m.base - m.avgBpm) * MIN_PER_DAY;
+  const subj = m.name ? `${m.name}'s heart beats` : 'My heart beats';
+  const line1 = Math.round(diff) === 0
+    ? `${subj} about as often as a typical adult heart`
+    : `${subj} ${fmtInt(diff)} ${debt ? 'more' : 'fewer'} times a day than a typical adult heart`;
+  const line2 = `24/7 average: ${m.avgBpm.toFixed(1)} bpm${m.byYear ? ` (${m.years[m.years.length-1].year}: ${m.years[m.years.length-1].bpm.toFixed(1)} bpm)` : ''}`;
+  const line3 = `${bigNumber(m.perYearNow)} ${m.perYearNow < 0 ? 'extra' : 'saved'} per year at today's rate`;
+
+  // plot geometry
+  const x0 = 92, x1 = 1008, top = 400, bot = 930;
+  const t0 = m.points[0].t, t1 = m.points[m.points.length-1].t || t0 + DAY;
+  const X = t => x0 + (x1 - x0) * (t - t0) / Math.max(t1 - t0, DAY);
+  const vals = m.points.map(p => p.v);
+  let vMin = Math.min(0, ...vals), vMax = Math.max(0, ...vals);
+  if (vMax - vMin === 0) vMax = 1;
+  const step = niceStep(vMax - vMin, 3);
+  // headroom for labels
+  const pad = (vMax - vMin) * 0.12;
+  const dMin = vMin < 0 ? vMin - pad : 0, dMax = vMax > 0 ? vMax + pad : 0 + (vMin < 0 ? (vMax - vMin) * 0.08 : 1);
+  const Y = v => bot - (bot - top) * (v - dMin) / (dMax - dMin);
+  const y0 = Y(0);
+
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${FONT}">`;
+  s += `<defs><linearGradient id="fill" x1="0" y1="${debt ? 1 : 0}" x2="0" y2="${debt ? 0 : 1}">
+    <stop offset="0" stop-color="${col}" stop-opacity=".5"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
+  s += `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
+
+  // header text
+  s += `<text x="76" y="84" font-size="27" font-weight="700" fill="${col}" letter-spacing=".3">${esc(eyebrow)}</text>`;
+  const leadSize = lead.length > 12 ? 84 : 100;
+  s += `<text x="72" y="${84 + leadSize + 10}" fill="${C.ink}"><tspan font-size="${leadSize}" font-weight="800" letter-spacing="-3">${esc(lead)}</tspan><tspan font-size="38" font-weight="500" dx="22">${tail}</tspan></text>`;
+  s += `<g font-size="22" fill="${C.muted}"><text x="76" y="256">${esc(line1)}</text><text x="76" y="296">${esc(line2)}</text><text x="76" y="336">${esc(line3)}</text></g>`;
+
+  // year columns
+  const ys = m.years;
+  ys.forEach((yr, i) => {
+    if (i > 0) { const gx = X(yr.from); s += `<line x1="${gx}" y1="${top - 30}" x2="${gx}" y2="1228" stroke="${C.grid}" stroke-width="1.5"/>`; }
+  });
+  // horizontal ticks
+  for (let v = Math.ceil(dMin/step)*step; v <= dMax; v += step){
+    if (Math.abs(v) < step/1e6) continue;
+    const gy = Y(v);
+    if (gy < top - 20 || gy > bot + 5) continue;
+    s += `<line x1="${x0}" y1="${gy}" x2="${x1}" y2="${gy}" stroke="${C.grid}" stroke-width="1.5"/>`;
+    s += `<text x="${x0 - 12}" y="${gy + 6}" font-size="17" fill="${C.muted}" text-anchor="end">${short(v)}</text>`;
+  }
+
+  // area + line
+  const pts = m.points.map(p => `${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`);
+  s += `<path d="M${X(t0)},${y0} L${pts.join(' L')} L${X(t1)},${y0} Z" fill="url(#fill)"/>`;
+  s += `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-opacity=".18" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+  // baseline
+  s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="${C.dash}" stroke-width="2" stroke-dasharray="9 8"/>`;
+  s += `<text x="${(x0 + x1)/2}" y="${debt ? y0 - 16 : y0 - 18}" font-size="17" fill="${C.muted}" text-anchor="middle">Typical adult heart: ${+m.base.toFixed(1)} bpm, ${fmtInt(m.base * MIN_PER_DAY)} beats a day</text>`;
+
+  // start marker
+  const sd = m.start;
+  s += `<circle cx="${X(t0)}" cy="${y0}" r="7" fill="${C.ink}"/>`;
+  const sy = debt ? y0 - 58 : y0 - 92;
+  s += `<text x="${X(t0) + 2}" y="${sy}" font-size="19" font-weight="700" fill="${C.ink}"><tspan x="${X(t0) + 2}">${MONTHS[sd.getMonth()]} ${sd.getFullYear()}</tspan><tspan x="${X(t0) + 2}" dy="24">tracking starts</tspan></text>`;
+
+  // today marker
+  const ex = X(t1), ey = Y(m.total);
+  s += `<circle cx="${ex}" cy="${ey}" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>`;
+  const ty = debt ? ey + 44 : ey - 54;
+  s += `<text x="${ex - 54}" y="${ty}" font-size="24" font-weight="700" fill="${col}" text-anchor="middle"><tspan x="${ex - 54}">Today</tspan><tspan x="${ex - 54}" dy="27">${short(m.total)}</tspan></text>`;
+
+  // year labels
+  ys.forEach(yr => {
+    const cx = (X(yr.from) + X(yr.to)) / 2, w = X(yr.to) - X(yr.from);
+    if (w >= 34) s += `<text x="${cx}" y="980" font-size="18" fill="${C.muted}" text-anchor="middle">${w < 60 ? "'" + String(yr.year).slice(2) : yr.year}</text>`;
+  });
+
+  // bars: saved per day by year
+  s += `<text x="${x0}" y="1032" font-size="17" fill="${C.muted}">Heartbeats ${debt ? 'over budget' : 'saved'} per day</text>`;
+  const maxAbs = Math.max(...ys.map(y => Math.abs(y.perDay)), 1);
+  const anyNeg = ys.some(y => y.perDay < 0), anyPos = ys.some(y => y.perDay > 0);
+  const bTop = 1078, bBot = 1210;
+  const bZero = anyNeg && anyPos ? (bTop + bBot) / 2 : anyNeg ? bTop : bBot;
+  const bH = anyNeg && anyPos ? (bBot - bTop) / 2 : bBot - bTop;
+  ys.forEach(yr => {
+    const w = X(yr.to) - X(yr.from), cx = (X(yr.from) + X(yr.to)) / 2;
+    const bw = Math.min(w * 0.66, 96);
+    if (bw < 4) return;
+    const h = Math.max(2, bH * Math.abs(yr.perDay) / maxAbs);
+    const neg = yr.perDay < 0, bc = neg ? C.red : C.green;
+    const op = (0.55 + 0.45 * Math.abs(yr.perDay) / maxAbs).toFixed(2);
+    const by = neg ? bZero : bZero - h;
+    s += `<rect x="${cx - bw/2}" y="${by}" width="${bw}" height="${h}" fill="${bc}" fill-opacity="${op}"/>`;
+    if (w >= 46) {
+      const ly = neg ? by + h + 22 : by - 10;
+      s += `<text x="${cx}" y="${ly}" font-size="${w < 70 ? 14 : 17}" font-weight="700" fill="${bc}" text-anchor="middle">${short(yr.perDay)}</text>`;
+    }
+  });
+
+  // footer
+  const asOf = `${MONTHS[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()}`;
+  s += `<text x="${x0}" y="1300" font-size="18" fill="${C.muted}">As of ${asOf} · not medical advice</text>`;
+  s += `<text x="${x1}" y="1300" font-size="22" font-weight="600" fill="${C.muted}" text-anchor="end">lorenzen.ai/tools/heartbeat-ledger</text>`;
+  s += `</svg>`;
+  return s;
+}
+
+/* ---------- page ---------- */
+let current = null;
+function render(){
+  if (els.byYear.checked) syncYearRows();
+  const m = readModel();
+  if (!m) return;
+  current = m;
+  $('card').innerHTML = cardSVG(m);
+  const debt = m.total < 0;
+  const typicalDays = Math.abs(m.total) / (m.base * MIN_PER_DAY);
+  $('stats').innerHTML = [
+    ['Total', (debt ? '−' : '') + fmtInt(Math.abs(m.total)), debt ? 'extra beats' : 'beats saved'],
+    ['Per day', short(m.perDayNow), 'at your latest average'],
+    ['Per year', short(m.perYearNow), 'at your latest average'],
+    ['In heart-days', fmtInt(typicalDays), `days of a typical heart's ${debt ? 'extra ' : ''}work`],
+  ].map(([l,v,sub]) => `<div class="stat"><div class="stat-label">${l}</div><div class="stat-value">${v}</div><div class="stat-sub">${sub}</div></div>`).join('');
+  $('card').setAttribute('aria-label', `${bigNumber(m.total)} heartbeats ${debt ? 'over a typical heart' : 'saved'} since ${MONTHS[m.start.getMonth()]} ${m.start.getFullYear()}`);
+}
+
+/* ---------- shareable URL state ---------- */
+function shareURL(){
+  const p = new URLSearchParams();
+  if (els.name.value.trim()) p.set('n', els.name.value.trim());
+  p.set('bpm', els.bpm.value); p.set('since', els.start.value);
+  if (els.base.value !== '75') p.set('base', els.base.value);
+  if (els.byYear.checked) p.set('y', current.years.map(y => `${y.year}:${y.bpm}`).join(','));
+  return `${location.origin}${location.pathname}?${p}`;
+}
+function readURL(){
+  const p = new URLSearchParams(location.search);
+  if (p.get('n')) els.name.value = p.get('n').slice(0,24);
+  if (num(p.get('bpm'),30,150) != null) els.bpm.value = p.get('bpm');
+  if (parseDate(p.get('since'))) els.start.value = p.get('since');
+  if (num(p.get('base'),40,120) != null) els.base.value = p.get('base');
+  if (p.get('y')) {
+    p.get('y').split(',').forEach(pair => { const [y,v] = pair.split(':'); if (/^\d{4}$/.test(y) && num(v,30,150) != null) yearly[y] = +v; });
+    els.byYear.checked = true; els.years.classList.remove('hidden'); $('bpmField').classList.add('hidden');
+  }
+}
+
+/* ---------- export ---------- */
+function cardPNG(){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([cardSVG(current)], { type:'image/svg+xml;charset=utf-8' }));
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').drawImage(img, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
+    };
+    img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
+    img.src = url;
+  });
+}
+const status = msg => { $('status').textContent = msg; clearTimeout(status.t); status.t = setTimeout(() => $('status').textContent = '', 2600); };
+
+$('download').addEventListener('click', async () => {
+  const blob = await cardPNG();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'heartbeat-ledger.png';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  if (window.gtag) gtag('event', 'heartbeat_download');
+});
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardPNG() })]);
+    status('Image copied');
+    if (window.gtag) gtag('event', 'heartbeat_copy');
+  } catch { status("Your browser can't copy images. Use Download."); }
+});
+$('link').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(shareURL()); status('Link copied'); }
+  catch { window.prompt('Copy this link to share your ledger:', shareURL()); }
+});
+
+/* ---------- wire up ---------- */
+els.byYear.addEventListener('change', () => {
+  els.years.classList.toggle('hidden', !els.byYear.checked);
+  $('bpmField').classList.toggle('hidden', els.byYear.checked);
+  if (els.byYear.checked) { els.years.innerHTML = ''; syncYearRows(); }
+  render();
+});
+[els.bpm, els.name, els.start, els.base].forEach(el => el.addEventListener('input', render));
+
+readURL();
+render();
+// Inputs from a shared link have been read; clear them from the address bar.
+if (location.search) history.replaceState(null, '', location.pathname);
+})();
+</script>
+</body>
+</html>
