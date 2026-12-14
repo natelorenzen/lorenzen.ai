@@ -14,28 +14,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incremental Creative Yield (ICY) Calculator | Lorenzen Tools</title>
-<meta name="description" content="Measure the magnitude of creative performance. ICY combines efficiency and scale to show how many purchases an ad generated above or below your cost per purchase benchmark.">
+<meta name="description" content="Was your creative investment worth it? Measure purchases above your cost per purchase benchmark, net creative value, creative investment ROI and the media spend needed to break even.">
 <link rel="canonical" href="https://lorenzen.ai/tools/icy/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lorenzen Tools">
-<meta property="og:title" content="Incremental Creative Yield (ICY) Calculator">
-<meta property="og:description" content="Hit rate measures how often you win. ICY measures how much winning matters.">
+<meta property="og:title" content="Incremental Creative Yield: measure the return on your creative investment">
+<meta property="og:description" content="You spent $20,000 on a creative shoot. Did it pay for itself? Hit rate measures how often you win. ICY measures how much winning matters.">
 <meta property="og:url" content="https://lorenzen.ai/tools/icy/">
 <meta property="og:image" content="https://lorenzen.ai/images/previews/icy-preview.png">
 <meta property="og:image:secure_url" content="https://lorenzen.ai/images/previews/icy-preview.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Incremental Creative Yield: +3,333 purchases above benchmark. Hit rate measures how often you win. ICY measures how much winning matters.">
+<meta property="og:image:alt" content="Incremental Creative Yield: +2,500 purchases, $80,000 net creative value, 400% creative investment ROI from a shoot with a 3.3% hit rate.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Incremental Creative Yield (ICY) Calculator">
-<meta name="twitter:description" content="Hit rate measures how often you win. ICY measures how much winning matters.">
+<meta name="twitter:title" content="Incremental Creative Yield: measure the return on your creative investment">
+<meta name="twitter:description" content="You spent $20,000 on a creative shoot. Did it pay for itself? Hit rate measures how often you win. ICY measures how much winning matters.">
 <meta name="twitter:image" content="https://lorenzen.ai/images/previews/icy-preview.png">
-<meta name="twitter:image:alt" content="Incremental Creative Yield: +3,333 purchases above benchmark. Hit rate measures how often you win. ICY measures how much winning matters.">
+<meta name="twitter:image:alt" content="Incremental Creative Yield: +2,500 purchases, $80,000 net creative value, 400% creative investment ROI from a shoot with a 3.3% hit rate.">
 <meta name="theme-color" content="#f4f3ef">
 <link rel="stylesheet" href="icy.css">
 <style>
-  :root { --paper:#f4f3ef; --ink:#111; --muted:#5c5a54; --hair:#d4d1c8; --pos:#2f6a4a; --sans:"Helvetica Neue",Helvetica,Arial,sans-serif; --mono:ui-monospace,"SF Mono","SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace; }
+  :root { --paper:#f4f3ef; --ink:#111; --muted:#5c5a54; --hair:#d4d1c8; --sans:"Helvetica Neue",Helvetica,Arial,sans-serif; --mono:ui-monospace,"SF Mono","SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace; }
   * { box-sizing: border-box; }
   html { background: var(--paper); }
   body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
@@ -49,25 +49,25 @@
   .masthead .kicker { grid-column: 1 / -1; font: 12px var(--mono); color: var(--muted); margin-bottom: 22px; }
   .masthead h1 { grid-column: 1 / 10; margin: 0; font-weight: 700; font-size: clamp(46px, 8.2vw, 116px); line-height: .9; letter-spacing: -.045em; }
   .masthead .sub { grid-column: 1 / 8; margin: 26px 0 0; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.2; letter-spacing: -.01em; }
-  .masthead .thesis { grid-column: 8 / -1; align-self: end; margin: 26px 0 0; padding-left: 18px; border-left: 2px solid var(--ink); font-size: 16px; }
-  .masthead .thesis strong { display: block; }
+  .masthead .lede { grid-column: 8 / -1; align-self: end; margin: 26px 0 0; padding-left: 18px; border-left: 2px solid var(--ink); font-size: 15px; }
+  .masthead .lede strong { display: block; font-size: 17px; margin-bottom: 6px; }
   .masthead .attrib { grid-column: 1 / -1; margin: 34px 0 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--muted); }
 
-  .conc { border-top: 2px solid var(--ink); margin-bottom: 56px; }
-  .conc-head { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--ink); flex-wrap: wrap; }
-  .conc-head h2 { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
-  .conc-head p { margin: 0; font-size: 13px; color: var(--muted); }
-  .conc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .conc-cell { padding: 18px 18px 18px 0; border-right: 1px solid var(--hair); }
-  .conc-cell + .conc-cell { padding-left: 18px; }
-  .conc-cell:last-child { border-right: 0; }
-  .conc-cell .k { font: 12px var(--mono); color: var(--muted); }
-  .conc-cell .v { font: 500 clamp(30px, 4vw, 48px)/1 var(--mono); letter-spacing: -.04em; margin: 10px 0 12px; }
-  .conc-cell .bar { height: 6px; background: #dedbd2; position: relative; }
-  .conc-cell .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
-  .conc-cell .bar b { position: absolute; inset: 0 auto 0 0; background: #8b887f; }
-  .conc-cell .d { font-size: 12px; color: var(--muted); margin-top: 8px; }
-  .conc-foot { padding: 12px 0 0; font-size: 13px; color: var(--muted); border-top: 1px solid var(--ink); }
+  .frame { border-top: 2px solid var(--ink); margin-bottom: 56px; }
+  .frame-head { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--ink); flex-wrap: wrap; }
+  .frame-head h2 { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .frame-head p { margin: 0; font-size: 13px; color: var(--muted); }
+  .frame-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .frame-cell { padding: 18px 18px 20px 0; border-right: 1px solid var(--hair); }
+  .frame-cell + .frame-cell { padding-left: 18px; }
+  .frame-cell:last-child { border-right: 0; }
+  .frame-cell .k { font: 12px var(--mono); color: var(--muted); }
+  .frame-cell h3 { margin: 8px 0 4px; font-size: 19px; letter-spacing: -.01em; }
+  .frame-cell .v { font: 500 clamp(22px, 2.6vw, 32px)/1.05 var(--mono); letter-spacing: -.03em; margin: 6px 0 0; }
+  .frame-cell.is-icy { background: #ebe9e3; padding-left: 18px; }
+  .frame-foot { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid var(--ink); }
+  .frame-foot .stat { font: 500 clamp(36px, 5vw, 60px)/1 var(--mono); letter-spacing: -.05em; }
+  .frame-foot p { margin: 0; font-size: 14px; max-width: 72ch; }
 
   #calculator { margin-bottom: 72px; scroll-margin-top: 16px; }
 
@@ -94,40 +94,56 @@
   .method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
   .method-grid section { padding: 18px 24px 20px 0; border-bottom: 1px solid var(--hair); }
   .method-grid section:nth-child(2n) { padding: 18px 0 20px 24px; border-left: 1px solid var(--hair); }
+  .method-grid section.wide { grid-column: 1 / -1; padding-right: 0; }
   .method-grid h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
   .method-grid p, .method-grid li { font-size: 14px; color: #34332f; }
-  .method-grid ul { margin: 0; padding-left: 18px; }
-  .method-grid li { margin-bottom: 6px; }
+  .method-grid p { margin: 0 0 10px; }
+  .method-grid ul { margin: 0; padding-left: 18px; columns: 2; column-gap: 32px; }
+  .method-grid li { margin-bottom: 6px; break-inside: avoid; }
   .formulas { margin-top: 28px; border-top: 1px solid var(--ink); }
   .formulas h3 { margin: 16px 0 10px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
-  .formulas dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0; margin: 0; font-size: 14px; }
-  .formulas dt, .formulas dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--hair); }
+  .formulas dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 0; font-size: 14px; }
+  .formulas dt, .formulas dd { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--hair); }
   .formulas dt { padding-right: 28px; font-weight: 600; }
   .formulas dd code { font: 14px var(--mono); }
   .formulas .vars { font: 12px/1.7 var(--mono); color: var(--muted); margin-top: 14px; }
 
-  footer { border-top: 2px solid var(--ink); padding: 18px 0 40px; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .closing { border-top: 2px solid var(--ink); padding: 40px 0 48px; }
+  .closing p { margin: 0; font-size: clamp(26px, 4vw, 48px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; max-width: 22ch; }
+  .closing p span { color: var(--muted); }
+
+  footer { border-top: 1px solid var(--ink); padding: 18px 0 40px; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 
   @media (max-width: 900px) {
-    .masthead h1, .masthead .sub, .masthead .thesis { grid-column: 1 / -1; }
-    .masthead .thesis { margin-top: 22px; }
-    .conc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .conc-cell:nth-child(2) { border-right: 0; }
-    .conc-cell:nth-child(3) { padding-left: 0; }
-    .conc-cell:nth-child(-n+2) { border-bottom: 1px solid var(--hair); }
+    .masthead h1, .masthead .sub, .masthead .lede { grid-column: 1 / -1; }
+    .masthead .lede { margin-top: 22px; }
+    .frame-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .frame-cell:nth-child(2) { border-right: 0; }
+    .frame-cell:nth-child(3) { padding-left: 0; }
+    .frame-cell.is-icy:nth-child(3) { padding-left: 18px; }
+    .frame-cell:nth-child(-n+2) { border-bottom: 1px solid var(--hair); }
     .essay > header, .essay > .body { grid-column: 1 / -1; }
     .essay > header { margin-bottom: 18px; }
   }
   @media (max-width: 620px) {
     .wrap { width: calc(100% - 28px); }
     .masthead { padding: 36px 0 28px; }
+    .frame-foot { grid-template-columns: 1fr; gap: 8px; }
     .tiers { grid-template-columns: 1fr; }
     .tier, .tier + .tier { padding: 14px 0 16px; border-right: 0; border-bottom: 1px solid var(--hair); }
     .tier:last-child { border-bottom: 0; }
     .method-grid { grid-template-columns: 1fr; }
     .method-grid section, .method-grid section:nth-child(2n) { padding: 16px 0; border-left: 0; }
+    .method-grid ul { columns: 1; }
     .formulas dl { grid-template-columns: 1fr; }
     .formulas dt { padding-bottom: 0; border-bottom: 0; }
+  }
+  @media print {
+    .topbar, .frame, .essay, .closing, footer { display: none; }
+    .masthead { padding: 0 0 12px; }
+    .masthead h1 { font-size: 40px; }
+    .masthead .lede, .masthead .kicker { display: none; }
+    #calculator { margin-bottom: 0; }
   }
 </style>
 </head>
@@ -135,93 +151,113 @@
   <div class="wrap">
     <nav class="topbar" aria-label="Site">
       <a href="/tools/">← Lorenzen Tools</a>
-      <span>ICY / v1.0</span>
+      <span>ICY / v2.0</span>
     </nav>
 
     <header class="masthead">
-      <div class="kicker">Creative performance · Measurement instrument</div>
+      <div class="kicker">Creative investment · Measurement instrument</div>
       <h1>Incremental Creative Yield</h1>
-      <p class="sub">Measure the magnitude of creative performance.</p>
-      <p class="thesis"><strong>Hit rate measures how often you win.</strong>ICY measures how much winning matters.</p>
-      <p class="attrib">Developed by Nate Lorenzen as an extension of the Structured Novelty Search framework, introduced in his 2025 WARC article, <a href="https://www.warc.com/content/article/warc-exclusive/beyond-optimization-how-structured-novelty-search-unlocks-breakthrough-creative-at-scale/en-gb/161752" rel="noopener"><em>Beyond Optimization: How Structured Novelty Search Unlocks Breakthrough Creative at Scale</em></a>.</p>
+      <p class="sub">Measure the return on your creative investment.</p>
+      <p class="lede"><strong>You spent $20,000 on a creative shoot. Did it pay for itself?</strong>Calculate how much performance your creative generated above benchmark expectations, how much economic value it produced, and how much media spend was required to justify the investment.</p>
+      <p class="attrib">Developed by Nate Lorenzen as an extension of Structured Novelty Search, originally published in WARC in October 2025: <a href="https://www.warc.com/content/article/warc-exclusive/beyond-optimization-how-structured-novelty-search-unlocks-breakthrough-creative-at-scale/en-gb/161752" rel="noopener"><em>Beyond Optimization: How Structured Novelty Search Unlocks Breakthrough Creative at Scale</em></a>.</p>
     </header>
 
-    <section class="conc" aria-labelledby="conc-h">
-      <div class="conc-head">
-        <h2 id="conc-h">Creative spend is highly concentrated</h2>
-        <p>Share of spend captured by the top creatives, per research from AppsFlyer, Meta and Dentsu.</p>
+    <section class="frame" aria-labelledby="frame-h">
+      <div class="frame-head">
+        <h2 id="frame-h">Four ways to measure creative success</h2>
+        <p>Each answers a different question. Only the last two capture magnitude.</p>
       </div>
-      <div class="conc-grid">
-        <div class="conc-cell"><div class="k">Top 2% of creatives</div><div class="v">45–50%</div><div class="bar" role="img" aria-label="45 to 50 percent of spend"><b style="width:50%"></b><i style="width:45%"></i></div><div class="d">of spend</div></div>
-        <div class="conc-cell"><div class="k">Top 5%</div><div class="v">~65%</div><div class="bar" role="img" aria-label="About 65 percent of spend"><i style="width:65%"></i></div><div class="d">of spend</div></div>
-        <div class="conc-cell"><div class="k">Top 10%</div><div class="v">~80%</div><div class="bar" role="img" aria-label="About 80 percent of spend"><i style="width:80%"></i></div><div class="d">of spend</div></div>
-        <div class="conc-cell"><div class="k">Top 20%</div><div class="v">~90%</div><div class="bar" role="img" aria-label="About 90 percent of spend"><i style="width:90%"></i></div><div class="d">of spend</div></div>
+      <div class="frame-grid">
+        <div class="frame-cell"><div class="k">Frequency</div><h3>Hit rate</h3><p class="v">W ÷ A</p></div>
+        <div class="frame-cell"><div class="k">Efficiency</div><h3>Cost per purchase</h3><p class="v">S ÷ P</p></div>
+        <div class="frame-cell is-icy"><div class="k">Magnitude</div><h3>Incremental Creative Yield</h3><p class="v">P − S ÷ B</p></div>
+        <div class="frame-cell is-icy"><div class="k">Economic return</div><h3>Creative investment ROI</h3><p class="v">(ICY·M − K) ÷ K</p></div>
       </div>
-      <p class="conc-foot">In a heavy-tailed environment, the magnitude of a success can matter more than how often you succeed. Traditional hit rate counts every creative that clears a threshold as one equal win. ICY weighs each win by both efficiency and scale.</p>
+      <div class="frame-foot">
+        <div class="stat">2% → ~50%</div>
+        <p>Research from Meta, AppsFlyer and Dentsu shows that roughly 2% of creatives capture nearly half of all media spend. When outcomes are this concentrated, one exceptional ad from a shoot can be worth more than ten moderate winners. ICY quantifies that difference.</p>
+      </div>
     </section>
 
     <div id="calculator"></div>
 
     <section class="essay" aria-labelledby="sns-h">
-      <header><div class="num">04</div><h2 id="sns-h">ICY and Structured Novelty Search</h2></header>
+      <header><div class="num">06</div><h2 id="sns-h">ICY and Structured Novelty Search</h2></header>
       <div class="body">
-        <p>Structured Novelty Search organizes creative exploration by how far each idea departs from established norms. It sorts experiments into three novelty tiers.</p>
+        <p>Structured Novelty Search organizes creative exploration by how far each idea departs from established conventions. You can tag each creative investment above with one of three classifications.</p>
         <div class="tiers">
-          <div class="tier"><div class="code">N1</div><h3>Normative</h3><p>Familiar creative variations: new hooks, edits and formats inside a proven approach.</p><div class="scale" aria-hidden="true"><span class="on"></span><span></span><span></span></div></div>
-          <div class="tier"><div class="code">N2</div><h3>Notable</h3><p>Meaningful departures from established creative norms.</p><div class="scale" aria-hidden="true"><span class="on"></span><span class="on"></span><span></span></div></div>
+          <div class="tier"><div class="code">N1</div><h3>Normative</h3><p>Familiar variations within established creative conventions.</p><div class="scale" aria-hidden="true"><span class="on"></span><span></span><span></span></div></div>
+          <div class="tier"><div class="code">N2</div><h3>Notable</h3><p>Meaningful departures from established creative conventions.</p><div class="scale" aria-hidden="true"><span class="on"></span><span class="on"></span><span></span></div></div>
           <div class="tier"><div class="code">N3</div><h3>Nonconforming</h3><p>Radical departures from established creative conventions.</p><div class="scale" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span></div></div>
         </div>
         <div class="hypo">
-          <div class="label">Hypothesis, not an established finding</div>
-          <p>N1 creative may produce higher hit rates, because familiar variations clear performance thresholds more often. N3 creative may produce fewer winners, but those winners could be more consequential: able to absorb far more spend while still beating the benchmark.</p>
+          <div class="label">Hypothesis requiring empirical validation</div>
+          <p>Normative creative may produce more frequent successes. Nonconforming creative may offer greater exposure to exceptional outcomes: fewer winners, but winners able to absorb far more spend while beating the benchmark.</p>
         </div>
-        <p>If that holds, hit rate alone would systematically favor N1 and undervalue N3. ICY gives advertisers a way to test it: measure the magnitude of each winner’s contribution, then compare the total yield of each novelty tier rather than only its win rate.</p>
+        <p>Optimizing creative teams toward hit rate rewards frequent, predictable wins. That can discourage exploration and concentrate production around existing performance peaks, even when less frequent breakthroughs would return more.</p>
+        <p>ICY provides a measurement framework for evaluating the economic contribution of creative exploration: tag each shoot by novelty tier, then compare their yield and return rather than only their hit rate.</p>
       </div>
     </section>
 
     <section class="essay" aria-labelledby="method-h">
-      <header><div class="num">05</div><h2 id="method-h">Methodology</h2></header>
+      <header><div class="num">07</div><h2 id="method-h">Methodology</h2></header>
       <div class="body">
         <div class="method-grid">
           <section>
             <h3>Why hit rate is insufficient</h3>
-            <p>Hit rate measures the percentage of creatives that clear a performance threshold. It assigns equal weight to every qualifying advertisement, regardless of spend, purchase volume or magnitude of performance improvement.</p>
+            <p>Creative outcomes are heavily concentrated. A small fraction of advertisements can carry the majority of account spend.</p>
+            <p>Hit rate assigns equal value to every advertisement that clears a performance threshold, regardless of how much economic value each one generates. That creates an incentive to pursue frequent, predictable successes even when less frequent breakthroughs could generate greater returns.</p>
           </section>
           <section>
             <h3>Why cost per purchase is insufficient</h3>
-            <p>Cost per purchase measures efficiency. It does not capture the amount of spend at which that efficiency was achieved. An ad generating purchases at $20 on $500 of spend may contribute considerably less to account performance than an ad generating purchases at $35 on $500,000 of spend.</p>
+            <p>Cost per purchase measures media efficiency independently of the scale at which that efficiency was achieved.</p>
+            <p>A creative that generates purchases at $20 on $500 of spend can contribute considerably less economic value than a creative that generates purchases at $35 on $500,000 of spend.</p>
           </section>
-          <section>
-            <h3>Why ICY matters</h3>
-            <p>ICY combines efficiency and realized scale into a single benchmark-relative measure of creative contribution. It can help advertisers evaluate individual creatives, compare winners and understand the economics of creative exploration.</p>
+          <section class="wide">
+            <h3>What ICY measures</h3>
+            <p>Incremental Creative Yield measures purchases generated above or below an established performance benchmark. By incorporating realized spend and purchase efficiency, it quantifies the magnitude of creative contribution. Combined with production costs and contribution margins, it provides an estimate of creative investment return.</p>
           </section>
-          <section>
+          <section class="wide">
             <h3>Methodological limitations</h3>
             <ul>
-              <li>ICY measures performance relative to a selected benchmark. It does not independently establish causal conversion incrementality.</li>
-              <li>Benchmark selection matters. Use a cost per purchase benchmark representative of comparable time periods, audiences, attribution settings, campaign objectives and spend conditions.</li>
-              <li>Meta-reported purchases may include modeled or attributed conversions.</li>
-              <li>Spend concentration alone does not prove that creative outcomes follow a mathematical power law.</li>
-              <li>Historical efficiency should not be assumed to persist at higher spend levels.</li>
+              <li>ICY measures benchmark-relative yield. It does not establish causal conversion incrementality without a control group or counterfactual.</li>
+              <li>Reliability depends on a representative benchmark. Account performance can change because of seasonality, promotions, auction conditions, audience composition, attribution settings and other factors unrelated to creative.</li>
+              <li>Use comparable reporting windows and purchase definitions.</li>
+              <li>Spend and purchases should include every advertisement from the production investment, including unsuccessful ones.</li>
+              <li>Contribution margin should account for relevant variable costs before advertising expenses.</li>
+              <li>Performance may deteriorate as media spend increases. Break-even projections assume constant efficiency.</li>
+              <li>The financial outputs are estimates. They are not audited or realized incremental profit.</li>
             </ul>
           </section>
         </div>
         <div class="formulas">
           <h3>The equations</h3>
           <dl>
-            <dt>Expected purchases</dt><dd><code>E = S ÷ B</code></dd>
-            <dt>Actual purchases</dt><dd><code>P = S ÷ C</code> (or the purchase count entered)</dd>
+            <dt>Expected purchases</dt><dd><code>S ÷ B</code></dd>
+            <dt>Actual purchases</dt><dd><code>S ÷ C</code>, or the purchase count entered</dd>
             <dt>Incremental Creative Yield</dt><dd><code>ICY = P − (S ÷ B)</code></dd>
-            <dt>Relative yield</dt><dd><code>(P ÷ E) − 1</code></dd>
+            <dt>Relative creative yield</dt><dd><code>(P ÷ (S ÷ B)) − 1</code></dd>
             <dt>Cost per purchase improvement</dt><dd><code>1 − (C ÷ B)</code></dd>
-            <dt>Benchmark-equivalent media savings</dt><dd><code>(P × B) − S</code></dd>
-            <dt>Net creative value</dt><dd><code>(ICY × M) − K</code> (needs margin)</dd>
-            <dt>ICY velocity</dt><dd><code>ICY ÷ D</code> (needs days active)</dd>
-            <dt>Creative production return</dt><dd><code>((ICY × M) − K) ÷ K</code> (needs margin and K &gt; 0)</dd>
+            <dt>Additional contribution margin</dt><dd><code>ICY × M</code></dd>
+            <dt>Net creative value</dt><dd><code>(ICY × M) − K</code></dd>
+            <dt>Creative investment ROI</dt><dd><code>((ICY × M) − K) ÷ K</code></dd>
+            <dt>Gross investment multiple</dt><dd><code>(ICY × M) ÷ K</code></dd>
+            <dt>Benchmark-equivalent media savings</dt><dd><code>(P × B) − S</code>, an alternative view, not added to contribution</dd>
+            <dt>Fully loaded cost per purchase</dt><dd><code>(S + K) ÷ P</code></dd>
+            <dt>Creative hit rate</dt><dd><code>W ÷ A</code>, context only</dd>
+            <dt>Break-even ICY</dt><dd><code>K ÷ M</code></dd>
+            <dt>Break-even cost per purchase</dt><dd><code>S ÷ ((S ÷ B) + (K ÷ M))</code></dd>
+            <dt>Break-even media spend</dt><dd><code>K ÷ (M × ((1 ÷ C) − (1 ÷ B)))</code>, only when C &lt; B</dd>
+            <dt>Maximum break-even production budget</dt><dd><code>ICY × M</code></dd>
+            <dt>Estimated payback days</dt><dd><code>K ÷ ((ICY × M) ÷ D)</code></dd>
           </dl>
-          <p class="vars">S creative spend · B benchmark cost per purchase · C creative cost per purchase · P actual purchases · K production cost · M contribution margin per purchase · D days active</p>
+          <p class="vars">K production cost · S media spend · B benchmark cost per purchase · C actual cost per purchase · P actual purchases · M contribution margin per purchase · A ads produced · W winning ads · D days active</p>
         </div>
       </div>
+    </section>
+
+    <section class="closing" aria-label="Closing statement">
+      <p>Hit rate measures how often you win. <span>ICY measures how much winning matters.</span></p>
     </section>
 
     <footer>

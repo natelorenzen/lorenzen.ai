@@ -8,13 +8,14 @@
  * happens only in the format* helpers.
  *
  * Variables:
- *   S  creative media spend          B  benchmark cost per purchase
- *   C  creative cost per purchase    P  actual purchases
- *   K  creative production cost      M  contribution margin per purchase
+ *   K  creative production cost       S  total media spend
+ *   B  benchmark cost per purchase    C  actual cost per purchase
+ *   P  actual purchases               M  contribution margin per purchase
+ *   A  advertisements produced        W  winning advertisements
  *   D  days active
  *
- * Developed by Nate Lorenzen as an extension of the Structured Novelty
- * Search framework. https://lorenzen.ai/tools/icy/
+ * Developed by Nate Lorenzen as an extension of Structured Novelty Search.
+ * https://lorenzen.ai/tools/icy/
  */
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -25,20 +26,20 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 /**
  * Parse a user-entered value. Accepts numbers or strings such as
- * "$250,000", " 1,234.5 ". Returns null for blank input and NaN for
+ * "$250,000", " 1,234.5 ", "40%". Returns null for blank input and NaN for
  * anything that is not a plain number.
  */
 export function parseInput(raw) {
   if (raw === null || raw === undefined) return null;
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
-  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/[\s,$]/g, '');
+  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/[\s,$%]/g, '');
   if (s === '') return null;
   if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
   return Number(s);
 }
 
 /* ------------------------------------------------------------------ */
-/* Framework equations                                                 */
+/* Creative performance                                                */
 /* ------------------------------------------------------------------ */
 
 /** Expected Purchases = S / B */
@@ -61,13 +62,13 @@ export function cppFromPurchases(S, P) {
   return S / P;
 }
 
-/** ICY = P − E */
+/** ICY = P − (S / B) */
 export function incrementalCreativeYield(P, E) {
   if (!isNum(P) || !isNum(E)) return null;
   return P - E;
 }
 
-/** Relative Yield = (P / E) − 1, as a fraction. */
+/** Relative Creative Yield = (P / (S / B)) − 1, as a fraction. */
 export function relativeYield(P, E) {
   if (!isNum(P) || !isNum(E) || E <= 0) return null;
   return P / E - 1;
@@ -85,46 +86,134 @@ export function mediaSavings(P, B, S) {
   return P * B - S;
 }
 
-/** Net Creative Value = (ICY × M) − K. Requires a margin. */
-export function netCreativeValue(icy, M, K = 0) {
-  if (!isNum(icy) || !isNum(M) || M < 0) return null;
-  const k = K === null || K === undefined ? 0 : K;
-  if (!isNum(k) || k < 0) return null;
-  return icy * M - k;
-}
-
-/** ICY Velocity = ICY / D. Requires days active > 0. */
-export function icyVelocity(icy, D) {
-  if (!isNum(icy) || !isNum(D) || D <= 0) return null;
-  return icy / D;
-}
-
-/** Creative Production Return = ((ICY × M) − K) / K. Requires M and K > 0. */
-export function productionReturn(icy, M, K) {
-  if (!isNum(icy) || !isNum(M) || M < 0 || !isNum(K) || K <= 0) return null;
-  return (icy * M - K) / K;
-}
-
 /** ICY at a given spend, holding cost per purchase constant. */
 export function yieldAtSpend(S, B, C) {
-  const E = expectedPurchases(S, B);
-  const P = purchasesFromCpp(S, C);
-  return incrementalCreativeYield(P, E);
+  return incrementalCreativeYield(purchasesFromCpp(S, C), expectedPurchases(S, B));
+}
+
+/** Hit Rate = W / A. Contextual only. */
+export function hitRate(W, A) {
+  if (!isNum(W) || !isNum(A) || A <= 0 || W < 0 || W > A) return null;
+  return W / A;
+}
+
+/* ------------------------------------------------------------------ */
+/* Economic return                                                     */
+/* ------------------------------------------------------------------ */
+
+/** M = AOV × margin %. Percent is given as a number from 0 to 100. */
+export function marginFromPercent(aov, pct) {
+  if (!isNum(aov) || aov < 0 || !isNum(pct) || pct < 0 || pct > 100) return null;
+  return (aov * pct) / 100;
+}
+
+/** Additional Contribution Margin = ICY × M */
+export function additionalContribution(icy, M) {
+  if (!isNum(icy) || !isNum(M) || M < 0) return null;
+  return icy * M;
+}
+
+/** Net Creative Value = (ICY × M) − K */
+export function netCreativeValue(icy, M, K) {
+  const add = additionalContribution(icy, M);
+  if (add === null || !isNum(K) || K < 0) return null;
+  return add - K;
+}
+
+/** Creative Investment ROI = ((ICY × M) − K) / K, as a fraction. Needs K > 0. */
+export function investmentROI(icy, M, K) {
+  const net = netCreativeValue(icy, M, K);
+  if (net === null || !(K > 0)) return null;
+  return net / K;
+}
+
+/** Gross Investment Multiple = (ICY × M) / K. Needs K > 0. */
+export function grossMultiple(icy, M, K) {
+  const add = additionalContribution(icy, M);
+  if (add === null || !isNum(K) || K <= 0) return null;
+  return add / K;
+}
+
+/** Fully Loaded CPP = (S + K) / P */
+export function fullyLoadedCpp(S, K, P) {
+  if (!isNum(S) || S < 0 || !isNum(K) || K < 0 || !isNum(P) || P <= 0) return null;
+  return (S + K) / P;
+}
+
+/* ------------------------------------------------------------------ */
+/* Break-even                                                          */
+/* ------------------------------------------------------------------ */
+
+/** Break-Even ICY = K / M: additional purchases required to recover K. */
+export function breakEvenIcy(K, M) {
+  if (!isNum(K) || K < 0 || !isNum(M) || M <= 0) return null;
+  return K / M;
+}
+
+/** Break-Even CPP = S / ((S / B) + (K / M)) */
+export function breakEvenCpp(S, B, K, M) {
+  const need = breakEvenIcy(K, M);
+  if (need === null || !isNum(S) || S <= 0 || !isNum(B) || B <= 0) return null;
+  return S / (S / B + need);
 }
 
 /**
- * Points on the constant-efficiency yield curve from $0 to maxSpend.
- * Not a forecast: real efficiency usually changes as spend scales.
+ * Break-Even Media Spend = K / (M × ((1 / C) − (1 / B))).
+ * Only defined when M > 0 and the creative beats the benchmark (C < B).
  */
-export function yieldCurve(B, C, maxSpend, points = 50) {
-  if (!isNum(maxSpend) || maxSpend <= 0 || !isNum(B) || B <= 0 || !isNum(C) || C <= 0) return [];
+export function breakEvenSpend(K, M, C, B) {
+  if (!isNum(K) || K < 0 || !isNum(M) || M <= 0 || !isNum(C) || C <= 0 || !isNum(B) || B <= 0 || C >= B) return null;
+  return K / (M * (1 / C - 1 / B));
+}
+
+/** Maximum Break-Even Production Budget = ICY × M. Not a recommendation. */
+export function maxBreakEvenBudget(icy, M) {
+  return additionalContribution(icy, M);
+}
+
+/** Daily Additional Contribution = (ICY × M) / D */
+export function dailyContribution(icy, M, D) {
+  const add = additionalContribution(icy, M);
+  if (add === null || !isNum(D) || D <= 0) return null;
+  return add / D;
+}
+
+/** Estimated Payback Days = K / daily additional contribution. */
+export function paybackDays(K, daily) {
+  if (!isNum(K) || K < 0 || !isNum(daily) || daily <= 0) return null;
+  return K / daily;
+}
+
+/** Net Creative Value at Spend = Spend × ((1 / C) − (1 / B)) × M − K */
+export function netValueAtSpend(spend, C, B, M, K) {
+  if (!isNum(spend) || spend < 0 || !isNum(C) || C <= 0 || !isNum(B) || B <= 0 || !isNum(M) || M < 0 || !isNum(K) || K < 0) return null;
+  return spend * (1 / C - 1 / B) * M - K;
+}
+
+/** Creative investment ROI at a given spend and CPP (constant efficiency). */
+export function roiAtSpend(spend, C, B, M, K) {
+  const net = netValueAtSpend(spend, C, B, M, K);
+  if (net === null || !(K > 0)) return null;
+  return net / K;
+}
+
+/** Points on the constant-efficiency payback line from $0 to maxSpend. */
+export function paybackCurve({ C, B, M, K, maxSpend, points = 50 }) {
+  if (!isNum(maxSpend) || maxSpend <= 0 || netValueAtSpend(0, C, B, M, K) === null) return [];
   const n = Math.max(2, Math.floor(points));
-  const out = [];
-  for (let i = 0; i < n; i++) {
+  return Array.from({ length: n }, (_, i) => {
     const spend = (maxSpend * i) / (n - 1);
-    out.push({ spend, icy: yieldAtSpend(spend, B, C) });
-  }
-  return out;
+    return { spend, netValue: netValueAtSpend(spend, C, B, M, K) };
+  });
+}
+
+/**
+ * ROI grid across media spend (columns) and cost per purchase (rows).
+ * Rows run from the lowest CPP to the highest.
+ */
+export function roiGrid({ spends, cpps, B, M, K }) {
+  if (!Array.isArray(spends) || !Array.isArray(cpps)) return [];
+  return cpps.map((C) => spends.map((S) => ({ spend: S, cpp: C, roi: roiAtSpend(S, C, B, M, K) })));
 }
 
 /* ------------------------------------------------------------------ */
@@ -132,145 +221,183 @@ export function yieldCurve(B, C, maxSpend, points = 50) {
 /* ------------------------------------------------------------------ */
 
 function normalize(v) {
-  return typeof v === 'number' || v === null || v === undefined ? (v === undefined ? null : v) : parseInput(v);
+  if (v === undefined) return null;
+  return typeof v === 'number' || v === null ? v : parseInput(v);
 }
 
 /**
- * Run the whole framework for one creative.
+ * Run the whole framework for one creative investment.
  *
  * @param {object} input
- *   spend, benchmarkCpp, creativeCpp, purchases, productionCost, margin, days
- *   (numbers, numeric strings, or null) and inputMode: 'cpp' | 'purchases'.
- * @returns {object} every metric (null when undefined) plus `errors`
- *   ({field, message}) and `notes` (plain-language caveats).
+ *   productionCost, adsProduced, winners, spend, benchmarkCpp, creativeCpp,
+ *   purchases, aov, marginPercent, marginPerPurchase, days (numbers,
+ *   numeric strings or null); inputMode 'cpp' | 'purchases';
+ *   marginMode 'dollars' | 'percent'; projectName; novelty.
+ * @returns {object} every metric (null when unavailable) plus `errors`
+ *   ({field, message}) and `notes`.
  */
 export function calculate(input = {}) {
   const mode = input.inputMode === 'purchases' ? 'purchases' : 'cpp';
-  const raw = {
-    spend: normalize(input.spend),
-    benchmarkCpp: normalize(input.benchmarkCpp),
-    creativeCpp: normalize(input.creativeCpp),
-    purchases: normalize(input.purchases),
-    productionCost: normalize(input.productionCost),
-    margin: normalize(input.margin),
-    days: normalize(input.days),
-  };
+  const marginMode = input.marginMode === 'percent' ? 'percent' : 'dollars';
+  const v = {};
+  for (const k of ['productionCost', 'adsProduced', 'winners', 'spend', 'benchmarkCpp', 'creativeCpp', 'purchases', 'aov', 'marginPercent', 'marginPerPurchase', 'days']) {
+    v[k] = normalize(input[k]);
+  }
   const errors = [];
   const notes = [];
   const err = (field, message) => errors.push({ field, message });
 
-  // Required: spend
-  let S = raw.spend;
-  if (S === null) { err('spend', 'Enter the creative’s media spend.'); S = null; }
-  else if (Number.isNaN(S)) { err('spend', 'Enter a number.'); S = null; }
-  else if (S < 0) { err('spend', 'Spend can’t be negative.'); S = null; }
+  /** Validate a value: returns the number or null, recording any error. */
+  const check = (field, value, { required = false, min = 0, minExclusive = false, max = Infinity, label = 'This value', blank }) => {
+    if (value === null) { if (required) err(field, blank); return null; }
+    if (Number.isNaN(value)) { err(field, required ? 'Enter a number.' : 'Enter a number or leave blank.'); return null; }
+    if (minExclusive ? value <= min : value < min) {
+      err(field, minExclusive ? `${label} must be greater than ${min === 0 ? 'zero' : min}.` : `${label} can’t be negative.`);
+      return null;
+    }
+    if (value > max) { err(field, `${label} can’t be more than ${max}.`); return null; }
+    return value;
+  };
 
-  // Required: benchmark
-  let B = raw.benchmarkCpp;
-  if (B === null) { err('benchmarkCpp', 'Enter a benchmark cost per purchase.'); B = null; }
-  else if (Number.isNaN(B)) { err('benchmarkCpp', 'Enter a number.'); B = null; }
-  else if (B <= 0) { err('benchmarkCpp', 'The benchmark must be greater than $0.'); B = null; }
+  const S = check('spend', v.spend, { required: true, label: 'Spend', blank: 'Enter the media spend across the new creatives.' });
+  const B = check('benchmarkCpp', v.benchmarkCpp, { required: true, minExclusive: true, label: 'The benchmark', blank: 'Enter your benchmark cost per purchase.' });
+  const K = check('productionCost', v.productionCost, { label: 'Production cost' });
+  const A = check('adsProduced', v.adsProduced, { label: 'Ads produced' });
+  let W = check('winners', v.winners, { label: 'Winning ads' });
+  if (W !== null && A !== null && W > A) { err('winners', 'Winning ads can’t exceed ads produced.'); W = null; }
+  const D = check('days', v.days, { minExclusive: true, label: 'Days active' });
+  const aov = check('aov', v.aov, { label: 'Average order value' });
 
-  // Required: cost per purchase OR purchases
+  let M = null;
+  if (marginMode === 'percent') {
+    const pct = check('marginPercent', v.marginPercent, { max: 100, label: 'Margin' });
+    if (pct !== null) {
+      if (aov === null) err('aov', 'Add average order value to convert the margin percentage.');
+      else M = marginFromPercent(aov, pct);
+    }
+  } else {
+    M = check('marginPerPurchase', v.marginPerPurchase, { label: 'Margin' });
+  }
+
   let C = null;
   let P = null;
   if (mode === 'cpp') {
-    C = raw.creativeCpp;
-    if (C === null) { err('creativeCpp', 'Enter the creative’s cost per purchase.'); C = null; }
-    else if (Number.isNaN(C)) { err('creativeCpp', 'Enter a number.'); C = null; }
-    else if (C <= 0) { err('creativeCpp', 'Cost per purchase must be greater than $0.'); C = null; }
+    C = check('creativeCpp', v.creativeCpp, { required: true, minExclusive: true, label: 'Cost per purchase', blank: 'Enter the new creatives’ cost per purchase.' });
     if (S !== null) P = purchasesFromCpp(S, C);
   } else {
-    P = raw.purchases;
-    if (P === null) { err('purchases', 'Enter the creative’s purchases.'); P = null; }
-    else if (Number.isNaN(P)) { err('purchases', 'Enter a number.'); P = null; }
-    else if (P < 0) { err('purchases', 'Purchases can’t be negative.'); P = null; }
+    P = check('purchases', v.purchases, { required: true, label: 'Purchases', blank: 'Enter the new creatives’ purchases.' });
     if (S !== null && P !== null) {
       C = cppFromPurchases(S, P);
       if (P === 0 && S > 0) notes.push('No purchases were recorded, so cost per purchase is undefined.');
-      if (P > 0 && S === 0) notes.push('Purchases with zero spend imply a $0 cost per purchase.');
     }
   }
 
-  // Optional: production cost (defaults to 0)
-  let K = raw.productionCost;
-  if (K === null) K = 0;
-  else if (Number.isNaN(K)) { err('productionCost', 'Enter a number or leave blank.'); K = 0; }
-  else if (K < 0) { err('productionCost', 'Production cost can’t be negative.'); K = 0; }
-
-  // Optional: margin
-  let M = raw.margin;
-  if (M !== null && Number.isNaN(M)) { err('margin', 'Enter a number or leave blank.'); M = null; }
-  else if (M !== null && M < 0) { err('margin', 'Margin can’t be negative.'); M = null; }
-
-  // Optional: days
-  let D = raw.days;
-  if (D !== null && Number.isNaN(D)) { err('days', 'Enter a number or leave blank.'); D = null; }
-  else if (D !== null && D <= 0) { err('days', 'Days active must be greater than 0.'); D = null; }
-
   const E = expectedPurchases(S, B);
   const icy = incrementalCreativeYield(P, E);
-  if (S === 0 && B !== null) notes.push('With zero spend there are no expected purchases, so relative yield is undefined.');
+  const daily = dailyContribution(icy, M, D);
 
-  const result = {
+  const r = {
+    projectName: typeof input.projectName === 'string' ? input.projectName.trim() : '',
+    novelty: ['N1', 'N2', 'N3'].includes(input.novelty) ? input.novelty : null,
     inputMode: mode,
+    marginMode,
+    purchasesEstimated: mode === 'cpp',
+    productionCost: K,
+    adsProduced: A,
+    winners: W,
     spend: S,
     benchmarkCpp: B,
     creativeCpp: C,
     purchases: P,
-    productionCost: K,
+    aov,
     margin: M,
     days: D,
+    // Creative performance
     expectedPurchases: E,
     actualPurchases: P,
     icy,
     relativeYield: relativeYield(P, E),
     cppImprovement: C === null ? null : cppImprovement(C, B),
     mediaSavings: mediaSavings(P, B, S),
-    netCreativeValue: M === null ? null : netCreativeValue(icy, M, K),
-    velocity: icyVelocity(icy, D),
-    productionReturn: M === null ? null : productionReturn(icy, M, K),
+    hitRate: hitRate(W, A),
+    // Economic return
+    additionalContribution: additionalContribution(icy, M),
+    netCreativeValue: netCreativeValue(icy, M, K),
+    roi: investmentROI(icy, M, K),
+    grossMultiple: grossMultiple(icy, M, K),
+    fullyLoadedCpp: fullyLoadedCpp(S, K, P),
+    // Break-even
+    breakEvenIcy: breakEvenIcy(K, M),
+    breakEvenCpp: breakEvenCpp(S, B, K, M),
+    breakEvenSpend: breakEvenSpend(K, M, C, B),
+    maxBreakEvenBudget: maxBreakEvenBudget(icy, M),
+    dailyContribution: daily,
+    paybackDays: paybackDays(K, daily),
     errors,
     notes,
   };
-  result.valid = icy !== null;
-  result.direction = icy === null ? null : icy > 0 ? 'positive' : icy < 0 ? 'negative' : 'neutral';
-  return result;
+  r.valid = icy !== null;
+  r.hasMargin = M !== null;
+  r.hasCost = K !== null;
+  r.direction = icy === null ? null : icy > 0 ? 'positive' : icy < 0 ? 'negative' : 'neutral';
+  r.breakEvenCppImprovement = r.breakEvenCpp === null || B === null ? null : 1 - r.breakEvenCpp / B;
+  r.canRecoverThroughEfficiency = M !== null && M > 0 && C !== null && B !== null ? C < B : null;
+  return r;
 }
 
 /**
- * Compare two creatives against one shared benchmark.
- * @param {object} a  creative inputs (spend, creativeCpp or purchases, …)
- * @param {object} b  creative inputs
- * @param {object} shared  { benchmarkCpp, margin, inputMode }
+ * Hypothetical scenario: what would a proposed investment need?
+ * @param {object} s  productionCost, spend, benchmarkCpp, expectedCpp, marginPerPurchase
  */
-export function compareCreatives(a, b, shared = {}) {
-  const base = { benchmarkCpp: shared.benchmarkCpp, margin: shared.margin ?? null, inputMode: shared.inputMode };
-  const ra = calculate({ ...base, ...a, inputMode: shared.inputMode ?? a.inputMode });
-  const rb = calculate({ ...base, ...b, inputMode: shared.inputMode ?? b.inputMode });
-  const out = { a: ra, b: rb, valid: ra.valid && rb.valid };
+export function simulateInvestment(s = {}) {
+  const r = calculate({
+    productionCost: s.productionCost,
+    spend: s.spend,
+    benchmarkCpp: s.benchmarkCpp,
+    creativeCpp: s.expectedCpp,
+    marginPerPurchase: s.marginPerPurchase,
+    inputMode: 'cpp',
+    marginMode: 'dollars',
+  });
+  return {
+    ...r,
+    hypothetical: true,
+    requiredCpp: r.breakEvenCpp,
+    requiredImprovement: r.breakEvenCppImprovement,
+    requiredIcy: r.breakEvenIcy,
+  };
+}
 
-  // Efficiency: lower cost per purchase wins.
-  const ca = ra.creativeCpp, cb = rb.creativeCpp;
-  out.efficiencyLeader = isNum(ca) && isNum(cb) ? (ca < cb ? 'a' : cb < ca ? 'b' : 'tie') : null;
-
-  // Contribution: higher ICY wins.
-  if (out.valid) {
-    out.yieldLeader = ra.icy > rb.icy ? 'a' : rb.icy > ra.icy ? 'b' : 'tie';
-    out.yieldDifference = Math.abs(ra.icy - rb.icy);
-    const hi = Math.max(ra.icy, rb.icy), lo = Math.min(ra.icy, rb.icy);
-    out.yieldRatio = lo > 0 ? hi / lo : null;
-    out.valueDifference = isNum(ra.margin) ? out.yieldDifference * ra.margin : null;
-  } else {
-    out.yieldLeader = null;
-    out.yieldDifference = null;
-    out.yieldRatio = null;
-    out.valueDifference = null;
-  }
-  out.efficiencyMatchesContribution =
-    out.efficiencyLeader && out.yieldLeader && out.efficiencyLeader !== 'tie' && out.yieldLeader !== 'tie'
-      ? out.efficiencyLeader === out.yieldLeader
-      : null;
+/**
+ * Compare up to three creative investments against a shared benchmark and margin.
+ * @param {object[]} items  per-investment inputs (name, productionCost, adsProduced, winners, spend, creativeCpp | purchases, novelty)
+ * @param {object} shared  { benchmarkCpp, marginPerPurchase, inputMode }
+ */
+export function compareInvestments(items, shared = {}) {
+  const results = items.slice(0, 3).map((it, i) =>
+    ({
+      name: (it.name && String(it.name).trim()) || `Shoot ${String.fromCharCode(65 + i)}`,
+      ...calculate({ ...it, benchmarkCpp: shared.benchmarkCpp, marginPerPurchase: shared.marginPerPurchase, marginMode: 'dollars', inputMode: shared.inputMode }),
+    }));
+  const pick = (key, dir = 1) => {
+    const vals = results.map((r, i) => [r[key], i]).filter(([v]) => isNum(v));
+    if (vals.length < 2) return null;
+    vals.sort((a, b) => dir * (b[0] - a[0]));
+    if (vals[0][0] === vals[1][0]) return null; // tie: no single leader
+    return vals[0][1];
+  };
+  const out = {
+    items: results,
+    valid: results.length >= 2 && results.every((r) => r.valid),
+    highestHitRate: pick('hitRate'),
+    lowestHitRate: pick('hitRate', -1),
+    highestIcy: pick('icy'),
+    highestNetValue: pick('netCreativeValue'),
+    highestRoi: pick('roi'),
+    lowestRoi: pick('roi', -1),
+  };
+  out.hitRateParadox = out.highestHitRate !== null && out.highestRoi !== null && out.highestHitRate !== out.highestRoi;
+  out.highestHitRateHasLowestReturn = out.hitRateParadox && out.highestHitRate === out.lowestRoi;
   return out;
 }
 
@@ -288,10 +415,7 @@ function roundTo(x, d) {
   return r === 0 ? 0 : Math.sign(x) * r;
 }
 
-/**
- * Format a count. Default: whole numbers, or one decimal under 10.
- * Pass decimals to force a fixed precision.
- */
+/** Count: whole numbers, or one decimal under 10. Pass decimals to fix precision. */
 export function formatNumber(x, decimals) {
   if (!isNum(x)) return '—';
   const d = decimals ?? (Math.abs(x) < 10 && roundTo(x, 1) % 1 !== 0 ? 1 : 0);
@@ -325,7 +449,7 @@ export function formatMoneyCompact(x) {
   const a = Math.abs(x);
   const sign = x < 0 ? MINUS : '';
   if (a >= 1e9) return sign + '$' + nf(0, 1).format(a / 1e9) + 'B';
-  if (a >= 1e6) return sign + '$' + nf(0, 1).format(a / 1e6) + 'M';
+  if (a >= 1e6) return sign + '$' + nf(0, 2).format(a / 1e6) + 'M';
   if (a >= 1e3) return sign + '$' + nf(0, 1).format(a / 1e3) + 'K';
   return sign + '$' + nf(0, 0).format(a);
 }
@@ -340,7 +464,7 @@ export function formatNumberCompact(x) {
   return sign + nf(0, 1).format(roundTo(a, 1));
 }
 
-/** Fraction → percent with up to one decimal: 0.4 → "40%", 0.6667 → "66.7%". */
+/** Fraction → percent with up to one decimal: 0.4 → "40%", 1/30 → "3.3%". */
 export function formatPercent(frac, { signed = false, decimals = 1 } = {}) {
   if (!isNum(frac)) return '—';
   const r = roundTo(frac * 100, decimals);
@@ -349,12 +473,19 @@ export function formatPercent(frac, { signed = false, decimals = 1 } = {}) {
   return signed && r > 0 ? '+' + body : body;
 }
 
-/** Multiple with two decimals: 25.6667 → "25.67×". */
+/** Multiple with up to two decimals: 5 → "5×", 25.6667 → "25.67×". */
 export function formatMultiple(x) {
   if (!isNum(x)) return '—';
   const r = roundTo(x, 2);
-  const body = nf(2, 2).format(Math.abs(r)) + '×';
+  const body = nf(0, 2).format(Math.abs(r)) + '×';
   return r < 0 ? MINUS + body : body;
+}
+
+/** Days: whole days, or one decimal under 10. */
+export function formatDays(x) {
+  if (!isNum(x)) return '—';
+  const s = formatNumber(x);
+  return `${s} ${s === '1' ? 'day' : 'days'}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -362,123 +493,185 @@ export function formatMultiple(x) {
 /* ------------------------------------------------------------------ */
 
 const plural = (n, one, many) => (roundTo(Math.abs(n), 0) === 1 ? one : many);
+const NEAR_BREAK_EVEN = 0.2; // within ±20% ROI is described as "close to break-even"
+const LOW_HIT_RATE = 0.1;
+const HIGH_HIT_RATE = 0.3;
 
-/** Plain-language analysis of one creative. Returns an array of paragraphs. */
-export function describeResult(r) {
-  if (!r || !r.valid) return ['Enter spend, a benchmark and the creative’s cost per purchase (or purchases) to see the analysis.'];
-  if (r.spend === 0) return ['With zero spend there is nothing to measure yet: expected and actual purchases are both zero.'];
+/** Plain-language analysis of one creative investment. Returns paragraphs. */
+export function describeInvestment(r) {
+  if (!r || !r.valid) return ['Enter media spend, a benchmark cost per purchase and the new creatives’ cost per purchase (or purchases) to see the analysis.'];
+  if (r.spend === 0) return ['With zero media spend there is nothing to measure yet: expected and actual purchases are both zero.'];
 
-  const S = formatMoney(r.spend);
-  const B = formatMoney(r.benchmarkCpp);
   const out = [];
+  const S = formatMoney(r.spend);
+  const subject = r.hasCost && r.productionCost > 0 ? `Your ${formatMoney(r.productionCost)} creative investment` : 'Your new creative';
+  const n = formatNumber(Math.abs(r.icy));
 
   if (r.direction === 'positive') {
-    let p = `At ${S} in media spend, this creative generated an estimated ${formatNumber(r.icy)} more ${plural(r.icy, 'purchase', 'purchases')} than expected at your ${B} cost per purchase benchmark.`;
-    if (r.cppImprovement !== null) {
-      p += ` Its ${formatPercent(r.cppImprovement)} improvement in purchase efficiency produced approximately ${formatMoney(r.mediaSavings)} in benchmark-equivalent media savings.`;
-    } else {
-      p += ` Reaching the same volume at the benchmark would have required approximately ${formatMoney(r.mediaSavings)} more media spend.`;
-    }
-    out.push(p);
+    out.push(`${subject} generated ${n} ${plural(r.icy, 'purchase', 'purchases')} above benchmark expectations across ${S} in media spend.`);
   } else if (r.direction === 'negative') {
-    out.push('This creative generated fewer purchases than expected at your benchmark cost per purchase. Its negative Incremental Creative Yield quantifies the magnitude of that performance deficit.');
-    let p = `At ${S} in media spend, it produced an estimated ${formatNumber(r.actualPurchases)} ${plural(r.actualPurchases, 'purchase', 'purchases')} against ${formatNumber(r.expectedPurchases)} expected at your ${B} benchmark, a shortfall of ${formatNumber(Math.abs(r.icy))}.`;
-    p += ` The same volume at benchmark efficiency would have cost ${formatMoney(Math.abs(r.mediaSavings))} less.`;
-    out.push(p);
+    out.push(`${subject} generated ${n} fewer ${plural(r.icy, 'purchase', 'purchases')} than benchmark expectations across ${S} in media spend. Its cost per purchase of ${formatMoney(r.creativeCpp)} was above your ${formatMoney(r.benchmarkCpp)} benchmark, so its Incremental Creative Yield is negative.`);
   } else {
-    out.push(`At ${S} in media spend, this creative performed exactly at your ${B} cost per purchase benchmark. Its Incremental Creative Yield is zero.`);
+    out.push(`${subject} performed exactly at your ${formatMoney(r.benchmarkCpp)} cost per purchase benchmark across ${S} in media spend. Its Incremental Creative Yield is zero.`);
   }
 
-  if (r.netCreativeValue !== null && r.direction !== 'neutral') {
-    const gross = r.icy * r.margin;
-    let p = `At ${formatMoney(r.margin)} of contribution margin per purchase, that yield is worth about ${formatMoney(gross)}`;
-    if (r.productionCost > 0) {
-      p += `, or ${formatMoney(r.netCreativeValue)} after ${formatMoney(r.productionCost)} in production cost`;
-      if (r.productionReturn !== null) p += ` (a ${formatMultiple(r.productionReturn)} return on production)`;
+  if (!r.hasMargin) {
+    let p = 'Add a contribution margin to estimate additional contribution, net creative value and investment return.';
+    if (r.cppImprovement !== null && r.direction !== 'neutral') {
+      p += ` Without it, the analysis is limited to media efficiency: a ${formatPercent(Math.abs(r.cppImprovement))} ${r.cppImprovement >= 0 ? 'reduction' : 'increase'} in cost per purchase and ${formatMoney(Math.abs(r.mediaSavings))} in benchmark-equivalent media ${r.mediaSavings >= 0 ? 'savings' : 'overspend'}.`;
     }
-    out.push(p + ', compared with running the same spend at the benchmark.');
+    out.push(p);
+    return out;
   }
 
-  if (r.velocity !== null && r.direction !== 'neutral') {
-    out.push(`Over ${formatNumber(r.days)} ${plural(r.days, 'day', 'days')} active, that is ${formatSignedNumber(r.velocity, 1)} benchmark-relative purchases per day.`);
+  const M = formatMoney(r.margin);
+  if (!r.hasCost) {
+    out.push(`At a contribution margin of ${M} per purchase, this represents ${formatMoney(r.additionalContribution)} in additional contribution margin relative to benchmark. Add a production cost to estimate net creative value and investment return.`);
+    return out;
+  }
+
+  if (r.additionalContribution >= 0) {
+    out.push(`At a contribution margin of ${M} per purchase, this represents ${formatMoney(r.additionalContribution)} in additional contribution margin and ${formatMoney(r.netCreativeValue)} in estimated net creative value.`);
+  } else {
+    out.push(`At a contribution margin of ${M} per purchase, this represents an estimated ${formatMoney(Math.abs(r.additionalContribution))} contribution shortfall relative to benchmark, and ${formatMoney(r.netCreativeValue)} in net creative value after production costs.`);
+  }
+
+  if (r.roi !== null) {
+    let p;
+    const hr = r.hitRate;
+    if (Math.abs(r.roi) <= NEAR_BREAK_EVEN) {
+      p = `Your creative investment is close to break-even, with an estimated ${formatPercent(r.roi)} return.`;
+    } else if (r.roi > 0) {
+      p = `Your creative investment generated a ${formatPercent(r.roi)} estimated return.`;
+      if (hr !== null && hr <= LOW_HIT_RATE) p += ` Despite a creative hit rate of just ${formatPercent(hr)}, the shoot generated substantial benchmark-relative economic value.`;
+    } else {
+      p = `Your creative investment has not recovered its production cost, with an estimated ${formatPercent(r.roi)} return.`;
+    }
+    if (hr !== null && hr >= HIGH_HIT_RATE && r.roi <= NEAR_BREAK_EVEN) {
+      p += ` A hit rate of ${formatPercent(hr)} did not translate into a comparable economic return: hit rate counts how many ads cleared the bar, not how much each one contributed.`;
+    }
+    out.push(p);
+  }
+
+  if (r.breakEvenSpend !== null && r.productionCost > 0) {
+    if (r.spend >= r.breakEvenSpend) {
+      out.push(`At your observed cost per purchase of ${formatMoney(r.creativeCpp)}, approximately ${formatMoney(r.breakEvenSpend)} in media spend was required to recover production costs.`);
+    } else {
+      out.push(`At your observed cost per purchase of ${formatMoney(r.creativeCpp)}, approximately ${formatMoney(r.breakEvenSpend)} in media spend would be required to recover production costs, ${formatMoney(r.breakEvenSpend - r.spend)} more than spent so far, if that efficiency holds.`);
+    }
+  } else if (r.canRecoverThroughEfficiency === false && r.productionCost > 0) {
+    out.push(`At your observed cost per purchase of ${formatMoney(r.creativeCpp)}, the creative is not beating your ${formatMoney(r.benchmarkCpp)} benchmark, so it cannot recover its production costs through the currently observed efficiency advantage. To break even at ${S} of spend it would need to reach ${formatMoney(r.breakEvenCpp)} per purchase.`);
+  }
+
+  if (r.paybackDays !== null && r.productionCost > 0) {
+    out.push(`At its average daily contribution over ${formatDays(r.days)}, the estimated payback period is ${formatDays(r.paybackDays)}, assuming constant daily contribution.`);
   }
   return out;
 }
 
-/** Plain-language analysis of a two-creative comparison. */
-export function describeComparison(cmp, names = { a: 'Creative A', b: 'Creative B' }) {
-  if (!cmp || !cmp.valid) return ['Enter spend and cost per purchase (or purchases) for both creatives to compare them.'];
-  const { a, b } = cmp;
+/** Plain-language summary of a hypothetical scenario. */
+export function describeScenario(s) {
+  if (!s || s.requiredCpp === null) {
+    return ['Enter a production budget, media spend, benchmark and a contribution margin above $0 to see what the investment would need.'];
+  }
   const out = [];
-  const name = (k) => names[k];
-  const other = (k) => (k === 'a' ? 'b' : 'a');
-
-  if (cmp.efficiencyLeader === 'tie') {
-    out.push(`Both creatives have the same cost per purchase (${formatMoney(a.creativeCpp)}), so neither is more efficient.`);
-  } else if (cmp.efficiencyLeader) {
-    const w = cmp.efficiencyLeader, l = other(w);
-    const wc = cmp[w].creativeCpp, lc = cmp[l].creativeCpp;
-    out.push(`${name(w)} has superior purchase efficiency: ${formatMoney(wc)} per purchase versus ${formatMoney(lc)}, ${formatPercent(1 - wc / lc)} lower.`);
-  } else {
-    out.push('Purchase efficiency can’t be compared because at least one creative has no purchases.');
+  out.push(`To justify a ${formatMoney(s.productionCost)} creative investment at ${formatMoney(s.spend)} in media spend, the new creative would need to reach ${formatMoney(s.requiredCpp)} per purchase or better: a ${formatPercent(s.requiredImprovement)} improvement on your ${formatMoney(s.benchmarkCpp)} benchmark, or ${formatNumber(s.requiredIcy)} purchases above expectations.`);
+  if (s.valid && s.roi !== null) {
+    const beats = s.creativeCpp <= s.requiredCpp;
+    out.push(`At a hypothetical ${formatMoney(s.creativeCpp)} per purchase, it would ${beats ? 'clear' : 'fall short of'} that bar, with ${formatSignedNumber(s.icy)} purchases of yield, ${formatMoney(s.netCreativeValue)} in net creative value and a ${formatPercent(s.roi)} estimated return.`);
   }
+  return out;
+}
 
-  if (cmp.yieldLeader === 'tie') {
-    out.push(`Both creatives produced the same Incremental Creative Yield (${formatSignedNumber(a.icy)} purchases).`);
-  } else {
-    const w = cmp.yieldLeader, l = other(w);
-    let p = `${name(w)} has greater absolute yield: ${formatSignedNumber(cmp[w].icy)} benchmark-relative purchases versus ${formatSignedNumber(cmp[l].icy)}, a difference of ${formatNumber(cmp.yieldDifference)}.`;
-    if (cmp.yieldRatio !== null) p += ` That is about ${formatNumber(cmp.yieldRatio, 1)} times as much yield.`;
-    if (cmp.valueDifference !== null) p += ` At ${formatMoney(a.margin)} of margin per purchase, the gap is worth about ${formatMoney(cmp.valueDifference)}.`;
-    out.push(p);
-  }
+/** Plain-language analysis of a multi-investment comparison. */
+export function describeComparison(cmp) {
+  if (!cmp || !cmp.valid) return ['Enter spend and cost per purchase (or purchases) for every shoot to compare them.'];
+  const it = cmp.items;
+  const out = [];
+  const hasRoi = it.every((r) => r.roi !== null);
+  const hasHr = it.every((r) => r.hitRate !== null);
 
-  if (cmp.efficiencyMatchesContribution === false) {
-    const e = cmp.efficiencyLeader, y = cmp.yieldLeader;
-    out.push(`Higher efficiency did not translate into higher contribution. ${name(e)} converts each dollar better, but ${name(y)} beat the benchmark across ${formatMoney(cmp[y].spend)} of spend versus ${formatMoney(cmp[e].spend)}, so it moved more purchases.`);
-  } else if (cmp.efficiencyMatchesContribution === true) {
-    out.push(`Here higher efficiency did translate into higher contribution: ${name(cmp.yieldLeader)} leads on both measures.`);
+  if (hasHr && hasRoi && cmp.hitRateParadox) {
+    const h = it[cmp.highestHitRate], w = it[cmp.highestRoi];
+    out.push(`${h.name} has the highest hit rate (${formatPercent(h.hitRate)}) but ${cmp.highestHitRateHasLowestReturn ? 'the lowest' : 'not the highest'} estimated return (${formatPercent(h.roi)}). ${w.name}, with a hit rate of ${formatPercent(w.hitRate)}, generated ${formatSignedNumber(w.icy)} purchases of yield and an estimated ${formatPercent(w.roi)} return.`);
+    out.push(`Hit rate counts how many ads cleared the bar. It does not measure how much spend each winner could absorb or how far it beat the benchmark. ${w.name}’s ads carried ${formatMoney(w.spend)} of spend at ${formatMoney(w.creativeCpp)} per purchase, against ${formatMoney(h.spend)} at ${formatMoney(h.creativeCpp)} for ${h.name}.`);
+  } else if (hasHr && hasRoi && cmp.highestHitRate !== null) {
+    const h = it[cmp.highestHitRate];
+    out.push(`Here the highest hit rate also produced the highest estimated return: ${h.name} at ${formatPercent(h.hitRate)} and ${formatPercent(h.roi)}. That alignment is not guaranteed; ICY measures the magnitude of each win rather than the count.`);
+  } else if (cmp.highestIcy !== null) {
+    const w = it[cmp.highestIcy];
+    out.push(`${w.name} generated the most benchmark-relative yield: ${formatSignedNumber(w.icy)} purchases.`);
   }
+  if (!hasRoi) out.push('Add a contribution margin and production cost for each shoot to compare investment return.');
   return out;
 }
 
 /** Plain-text summary for the clipboard. */
-export function resultsToText(r, cmp = null) {
-  const lines = ['Incremental Creative Yield (ICY)', ''];
+export function resultsToText(r, { scenario = null, comparison = null } = {}) {
+  const L = ['Incremental Creative Yield (ICY)'];
+  if (r?.projectName) L.push(r.projectName);
+  L.push('');
   if (r && r.valid) {
-    lines.push(
-      `Creative spend: ${formatMoney(r.spend)}`,
+    const P = r.purchasesEstimated ? 'Estimated actual purchases' : 'Actual purchases';
+    L.push(
+      'INPUTS',
+      `Creative production cost: ${formatMoney(r.productionCost)}`,
+      `Media spend: ${formatMoney(r.spend)}`,
       `Benchmark cost per purchase: ${formatMoney(r.benchmarkCpp)}`,
-      `Creative cost per purchase: ${formatMoney(r.creativeCpp)}`,
-      `Production cost: ${formatMoney(r.productionCost)}`,
+      `Actual cost per purchase: ${formatMoney(r.creativeCpp)}`,
+      `Contribution margin per purchase: ${formatMoney(r.margin)}`,
+    );
+    if (r.novelty) L.push(`Novelty classification: ${r.novelty}`);
+    L.push(
       '',
+      'CREATIVE PERFORMANCE',
       `Incremental Creative Yield: ${formatSignedNumber(r.icy)} purchases`,
       `Expected purchases: ${formatNumber(r.expectedPurchases)}`,
-      `Estimated actual purchases: ${formatNumber(r.actualPurchases)}`,
-      `Relative yield: ${formatPercent(r.relativeYield, { signed: true })}`,
+      `${P}: ${formatNumber(r.actualPurchases)}`,
+      `Relative creative yield: ${formatPercent(r.relativeYield, { signed: true })}`,
       `Cost per purchase improvement: ${formatPercent(r.cppImprovement)}`,
       `Benchmark-equivalent media savings: ${formatMoney(r.mediaSavings)}`,
-    );
-    if (r.netCreativeValue !== null) lines.push(`Net creative value: ${formatMoney(r.netCreativeValue)} (margin ${formatMoney(r.margin)} per purchase)`);
-    if (r.velocity !== null) lines.push(`ICY velocity: ${formatSignedNumber(r.velocity, 1)} purchases per day (${formatNumber(r.days)} days)`);
-    if (r.productionReturn !== null) lines.push(`Creative production return: ${formatMultiple(r.productionReturn)} (${formatPercent(r.productionReturn)})`);
-    lines.push('', ...describeResult(r));
-  } else {
-    lines.push(...describeResult(r));
-  }
-  if (cmp) {
-    lines.push('', 'Comparison (shared benchmark ' + formatMoney(cmp.a.benchmarkCpp) + ')');
-    const row = (label, f) => `${label}: A ${f(cmp.a)} | B ${f(cmp.b)}`;
-    lines.push(
-      row('Spend', (x) => formatMoney(x.spend)),
-      row('Cost per purchase', (x) => formatMoney(x.creativeCpp)),
-      row('Expected purchases', (x) => formatNumber(x.expectedPurchases)),
-      row('Estimated actual purchases', (x) => formatNumber(x.actualPurchases)),
-      row('ICY', (x) => formatSignedNumber(x.icy)),
+      `Creative hit rate: ${formatPercent(r.hitRate)}`,
       '',
-      ...describeComparison(cmp),
+      'ECONOMIC RETURN (estimated)',
+      `Creative investment ROI: ${formatPercent(r.roi)}`,
+      `Net creative value: ${formatMoney(r.netCreativeValue)}`,
+      `Additional contribution margin: ${formatMoney(r.additionalContribution)}`,
+      `Gross investment multiple: ${formatMultiple(r.grossMultiple)}`,
+      `Fully loaded cost per purchase: ${formatMoney(r.fullyLoadedCpp)}`,
+      '',
+      'BREAK-EVEN REQUIREMENTS',
+      `Required media spend: ${formatMoney(r.breakEvenSpend)}`,
+      `Required cost per purchase: ${formatMoney(r.breakEvenCpp)}`,
+      `Additional purchases required: ${formatNumber(r.breakEvenIcy)}`,
+      `Estimated payback period: ${formatDays(r.paybackDays)}`,
+      `Maximum break-even production budget: ${formatMoney(r.maxBreakEvenBudget)}`,
+      '',
+      ...describeInvestment(r),
+    );
+  } else {
+    L.push(...describeInvestment(r));
+  }
+  if (scenario) {
+    L.push('', 'SCENARIO (hypothetical)', ...describeScenario(scenario));
+  }
+  if (comparison) {
+    const it = comparison.items;
+    const row = (label, f) => `${label}: ${it.map((x) => `${x.name} ${f(x)}`).join(' | ')}`;
+    L.push(
+      '',
+      'COMPARISON',
+      row('Production cost', (x) => formatMoney(x.productionCost)),
+      row('Hit rate', (x) => formatPercent(x.hitRate)),
+      row('Media spend', (x) => formatMoney(x.spend)),
+      row('Actual CPP', (x) => formatMoney(x.creativeCpp)),
+      row('ICY', (x) => formatSignedNumber(x.icy)),
+      row('Net creative value', (x) => formatMoney(x.netCreativeValue)),
+      row('Investment ROI', (x) => formatPercent(x.roi)),
+      '',
+      ...describeComparison(comparison),
     );
   }
-  lines.push('', 'Calculated with the ICY calculator: https://lorenzen.ai/tools/icy/');
-  return lines.join('\n');
+  L.push('', 'Benchmark-relative estimates, not audited or causally measured profit.', 'https://lorenzen.ai/tools/icy/');
+  return L.join('\n');
 }
