@@ -63,7 +63,7 @@
   .frame-cell:last-child { border-right: 0; }
   .frame-cell .k { font: 12px var(--mono); color: var(--muted); }
   .frame-cell h3 { margin: 8px 0 4px; font-size: 19px; letter-spacing: -.01em; }
-  .frame-cell .v { font: 500 clamp(22px, 2.6vw, 32px)/1.05 var(--mono); letter-spacing: -.03em; margin: 6px 0 0; }
+  .frame-cell .v { font: 500 16px/1.4 var(--sans); margin: 8px 0 0; }
   .frame-cell.is-icy { background: #ebe9e3; padding-left: 18px; }
   .frame-foot { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid var(--ink); }
   .frame-foot .stat { font: 500 clamp(36px, 5vw, 60px)/1 var(--mono); letter-spacing: -.05em; }
@@ -168,10 +168,10 @@
         <p>Each answers a different question. Only the last two capture magnitude.</p>
       </div>
       <div class="frame-grid">
-        <div class="frame-cell"><div class="k">Frequency</div><h3>Hit rate</h3><p class="v">W ÷ A</p></div>
-        <div class="frame-cell"><div class="k">Efficiency</div><h3>Cost per purchase</h3><p class="v">S ÷ P</p></div>
-        <div class="frame-cell is-icy"><div class="k">Magnitude</div><h3>Incremental Creative Yield</h3><p class="v">P − S ÷ B</p></div>
-        <div class="frame-cell is-icy"><div class="k">Economic return</div><h3>Creative investment ROI</h3><p class="v">(ICY·M − K) ÷ K</p></div>
+        <div class="frame-cell"><div class="k">Frequency</div><h3>Hit rate</h3><p class="v">Winning ads ÷ ads produced</p></div>
+        <div class="frame-cell"><div class="k">Efficiency</div><h3>Cost per purchase</h3><p class="v">Media spend ÷ purchases</p></div>
+        <div class="frame-cell is-icy"><div class="k">Magnitude</div><h3>Incremental Creative Yield</h3><p class="v">Actual purchases − purchases expected at your benchmark cost</p></div>
+        <div class="frame-cell is-icy"><div class="k">Economic return</div><h3>Creative investment ROI</h3><p class="v">(Extra purchases × margin − production cost) ÷ production cost</p></div>
       </div>
       <div class="frame-foot">
         <div class="stat">2% → ~50%</div>
@@ -233,25 +233,24 @@
         <div class="formulas">
           <h3>The equations</h3>
           <dl>
-            <dt>Expected purchases</dt><dd><code>S ÷ B</code></dd>
-            <dt>Actual purchases</dt><dd><code>S ÷ C</code>, or the purchase count entered</dd>
-            <dt>Incremental Creative Yield</dt><dd><code>ICY = P − (S ÷ B)</code></dd>
-            <dt>Relative creative yield</dt><dd><code>(P ÷ (S ÷ B)) − 1</code></dd>
-            <dt>Cost per purchase improvement</dt><dd><code>1 − (C ÷ B)</code></dd>
-            <dt>Additional contribution margin</dt><dd><code>ICY × M</code></dd>
-            <dt>Net creative value</dt><dd><code>(ICY × M) − K</code></dd>
-            <dt>Creative investment ROI</dt><dd><code>((ICY × M) − K) ÷ K</code></dd>
-            <dt>Gross investment multiple</dt><dd><code>(ICY × M) ÷ K</code></dd>
-            <dt>Benchmark-equivalent media savings</dt><dd><code>(P × B) − S</code>, an alternative view, not added to contribution</dd>
-            <dt>Fully loaded cost per purchase</dt><dd><code>(S + K) ÷ P</code></dd>
-            <dt>Creative hit rate</dt><dd><code>W ÷ A</code>, context only</dd>
-            <dt>Break-even ICY</dt><dd><code>K ÷ M</code></dd>
-            <dt>Break-even cost per purchase</dt><dd><code>S ÷ ((S ÷ B) + (K ÷ M))</code></dd>
-            <dt>Break-even media spend</dt><dd><code>K ÷ (M × ((1 ÷ C) − (1 ÷ B)))</code>, only when C &lt; B</dd>
-            <dt>Maximum break-even production budget</dt><dd><code>ICY × M</code></dd>
-            <dt>Estimated payback days</dt><dd><code>K ÷ ((ICY × M) ÷ D)</code></dd>
+            <dt>Expected purchases</dt><dd><code>media spend ÷ benchmark cost per purchase</code></dd>
+            <dt>Actual purchases</dt><dd><code>media spend ÷ actual cost per purchase</code>, or the purchase count entered</dd>
+            <dt>Incremental Creative Yield</dt><dd><code>actual purchases − expected purchases</code></dd>
+            <dt>Relative creative yield</dt><dd><code>(actual purchases ÷ expected purchases) − 1</code></dd>
+            <dt>Cost per purchase improvement</dt><dd><code>1 − (actual cost per purchase ÷ benchmark cost per purchase)</code></dd>
+            <dt>Additional contribution margin</dt><dd><code>ICY × margin per purchase</code></dd>
+            <dt>Net creative value</dt><dd><code>additional contribution − production cost</code></dd>
+            <dt>Creative investment ROI</dt><dd><code>net creative value ÷ production cost</code></dd>
+            <dt>Gross investment multiple</dt><dd><code>additional contribution ÷ production cost</code></dd>
+            <dt>Benchmark-equivalent media savings</dt><dd><code>(actual purchases × benchmark cost per purchase) − media spend</code>, an alternative view, not added to contribution</dd>
+            <dt>Fully loaded cost per purchase</dt><dd><code>(media spend + production cost) ÷ actual purchases</code></dd>
+            <dt>Creative hit rate</dt><dd><code>winning ads ÷ ads produced</code>, context only</dd>
+            <dt>Break-even ICY</dt><dd><code>production cost ÷ margin per purchase</code></dd>
+            <dt>Break-even cost per purchase</dt><dd><code>media spend ÷ (expected purchases + break-even ICY)</code></dd>
+            <dt>Break-even media spend</dt><dd><code>production cost ÷ (margin × (1 ÷ actual CPP − 1 ÷ benchmark CPP))</code>, only when actual CPP is below benchmark</dd>
+            <dt>Maximum break-even production budget</dt><dd><code>ICY × margin per purchase</code></dd>
+            <dt>Estimated payback days</dt><dd><code>production cost ÷ (additional contribution ÷ days active)</code></dd>
           </dl>
-          <p class="vars">K production cost · S media spend · B benchmark cost per purchase · C actual cost per purchase · P actual purchases · M contribution margin per purchase · A ads produced · W winning ads · D days active</p>
         </div>
       </div>
     </section>

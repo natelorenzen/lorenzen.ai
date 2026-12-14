@@ -425,41 +425,41 @@ function template(p) {
   <section class="icy-results" aria-labelledby="${p}-results-h">
     <div class="icy-sec"><span>02</span><h2 id="${p}-results-h">Results</h2><span class="icy-sec-note" data-project></span></div>
     <div class="icy-heroes" aria-live="polite">
-      ${hero('icy', 'Incremental Creative Yield', 'P − (S ÷ B)')}
-      ${hero('netCreativeValue', 'Net creative value', '(ICY × M) − K')}
-      ${hero('roi', 'Creative investment ROI', '((ICY × M) − K) ÷ K')}
+      ${hero('icy', 'Incremental Creative Yield', 'actual − expected purchases')}
+      ${hero('netCreativeValue', 'Net creative value', 'extra margin − production cost')}
+      ${hero('roi', 'Creative investment ROI', 'net creative value ÷ production cost')}
     </div>
 
     <section class="icy-group">
       <h3>Creative performance</h3>
       <div class="icy-chart icy-chart-ea" data-chart="ea"></div>
       <div class="icy-metrics">
-        ${metric('expectedPurchases', 'Expected purchases', 'S ÷ B')}
-        ${metric('actualPurchases', 'Actual purchases', 'S ÷ C')}
-        ${metric('relativeYield', 'Relative creative yield', '(P ÷ (S ÷ B)) − 1')}
-        ${metric('cppImprovement', 'Cost per purchase improvement', '1 − (C ÷ B)')}
-        ${metric('mediaSavings', 'Benchmark-equivalent media savings', '(P × B) − S')}
-        ${metric('hitRate', 'Creative hit rate', 'W ÷ A · context only')}
+        ${metric('expectedPurchases', 'Expected purchases', 'spend ÷ benchmark CPP')}
+        ${metric('actualPurchases', 'Actual purchases', 'spend ÷ actual CPP')}
+        ${metric('relativeYield', 'Relative creative yield', 'actual ÷ expected purchases − 1')}
+        ${metric('cppImprovement', 'Cost per purchase improvement', '1 − actual CPP ÷ benchmark CPP')}
+        ${metric('mediaSavings', 'Benchmark-equivalent media savings', 'actual purchases × benchmark CPP − spend')}
+        ${metric('hitRate', 'Creative hit rate', 'winning ads ÷ ads produced · context only')}
       </div>
     </section>
 
     <section class="icy-group">
       <h3>Economic return <span>estimated</span></h3>
       <div class="icy-metrics">
-        ${metric('additionalContribution', 'Additional contribution margin', 'ICY × M')}
-        ${metric('grossMultiple', 'Gross investment multiple', '(ICY × M) ÷ K')}
-        ${metric('fullyLoadedCpp', 'Fully loaded cost per purchase', '(S + K) ÷ P')}
+        ${metric('additionalContribution', 'Additional contribution margin', 'ICY × margin per purchase')}
+        ${metric('grossMultiple', 'Gross investment multiple', 'extra margin ÷ production cost')}
+        ${metric('fullyLoadedCpp', 'Fully loaded cost per purchase', '(spend + production cost) ÷ purchases')}
       </div>
     </section>
 
     <section class="icy-group">
       <h3>Break-even requirements</h3>
       <div class="icy-metrics">
-        ${metric('breakEvenSpend', 'Required media spend', 'K ÷ (M × (1/C − 1/B))')}
-        ${metric('breakEvenCpp', 'Required cost per purchase', 'S ÷ ((S ÷ B) + (K ÷ M))')}
-        ${metric('breakEvenIcy', 'Additional purchases required', 'K ÷ M')}
-        ${metric('paybackDays', 'Estimated payback period', 'K ÷ ((ICY × M) ÷ D)')}
-        ${metric('maxBreakEvenBudget', 'Maximum break-even production budget', 'ICY × M · not a recommendation')}
+        ${metric('breakEvenSpend', 'Required media spend', 'spend at which extra margin covers production cost')}
+        ${metric('breakEvenCpp', 'Required cost per purchase', 'CPP at which extra margin covers production cost')}
+        ${metric('breakEvenIcy', 'Additional purchases required', 'production cost ÷ margin per purchase')}
+        ${metric('paybackDays', 'Estimated payback period', 'production cost ÷ extra margin per day')}
+        ${metric('maxBreakEvenBudget', 'Maximum break-even production budget', 'ICY × margin per purchase · not a recommendation')}
       </div>
     </section>
 
@@ -510,12 +510,12 @@ function template(p) {
         <div class="icy-hero-unit" data-sim="requiredNote"></div>
       </div>
       <div class="icy-metrics">
-        ${metric('sim.requiredImprovement', 'Required CPP improvement', '1 − (break-even CPP ÷ B)')}
-        ${metric('sim.requiredIcy', 'Additional purchases required', 'K ÷ M')}
-        ${metric('sim.breakEvenSpend', 'Break-even spend at expected CPP', 'K ÷ (M × (1/C − 1/B))')}
+        ${metric('sim.requiredImprovement', 'Required CPP improvement', '1 − required CPP ÷ benchmark CPP')}
+        ${metric('sim.requiredIcy', 'Additional purchases required', 'production cost ÷ margin per purchase')}
+        ${metric('sim.breakEvenSpend', 'Break-even spend at expected CPP', 'spend at which extra margin covers the budget')}
         ${metric('sim.icy', 'Projected ICY', 'at expected CPP')}
-        ${metric('sim.netCreativeValue', 'Projected net creative value', '(ICY × M) − K')}
-        ${metric('sim.roi', 'Projected investment ROI', '((ICY × M) − K) ÷ K')}
+        ${metric('sim.netCreativeValue', 'Projected net creative value', 'extra margin − production budget')}
+        ${metric('sim.roi', 'Projected investment ROI', 'net creative value ÷ production budget')}
       </div>
       <div class="icy-analysis"><div class="icy-analysis-label">Scenario</div><div data-sim-analysis></div></div>
     </div>
@@ -680,7 +680,7 @@ export function mountICY(root, options = {}) {
 
     const est = r.purchasesEstimated;
     q('[data-metric="actualPurchases"] .icy-m-label').textContent = est ? 'Estimated actual purchases' : 'Actual purchases';
-    q('[data-metric="actualPurchases"] .icy-m-formula').textContent = est ? 'S ÷ C' : 'as entered';
+    q('[data-metric="actualPurchases"] .icy-m-formula').textContent = est ? 'spend ÷ actual CPP' : 'as entered';
     setMetric('expectedPurchases', r.expectedPurchases, formatNumber(r.expectedPurchases), `at ${formatMoney(r.benchmarkCpp)} per purchase`, false);
     setMetric('actualPurchases', r.actualPurchases, formatNumber(r.actualPurchases), isNum(r.creativeCpp) ? `at ${formatMoney(r.creativeCpp)} per purchase` : (r.notes[0] || ''), false);
     setMetric('relativeYield', r.relativeYield, formatPercent(r.relativeYield, { signed: true }), r.valid && r.relativeYield === null ? 'Undefined at zero spend' : 'vs. expected purchases');
